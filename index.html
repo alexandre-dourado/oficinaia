@@ -1,0 +1,336 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Filosofia & Inteligência Artificial — Oficina Universitária</title>
+    <style>
+        :root {
+            --primary: #1a2332;
+            --secondary: #2c3e50;
+            --accent: #c0604d;
+            --accent-light: #d4816f;
+            --bg: #f5f2ed;
+            --bg-card: #ffffff;
+            --text: #1a2332;
+            --text-light: #5a6a7a;
+            --border: #d6cfc7;
+            --shadow: 0 4px 20px rgba(26,35,50,0.08);
+            --shadow-hover: 0 8px 32px rgba(26,35,50,0.15);
+            --radius: 12px;
+            --font-serif: 'Georgia', 'Times New Roman', serif;
+            --font-sans: 'Segoe UI', 'Helvetica Neue', Arial, sans-serif;
+        }
+
+        * { margin: 0; padding: 0; box-sizing: border-box; }
+
+        body {
+            font-family: var(--font-sans);
+            background-color: var(--bg);
+            color: var(--text);
+            line-height: 1.7;
+        }
+
+        /* HEADER */
+        .site-header {
+            background: linear-gradient(135deg, var(--primary) 0%, var(--secondary) 100%);
+            color: #fff;
+            padding: 3rem 1.5rem 2.5rem;
+            text-align: center;
+            position: relative;
+            overflow: hidden;
+        }
+
+        .site-header::before {
+            content: '';
+            position: absolute;
+            top: -50%;
+            left: -50%;
+            width: 200%;
+            height: 200%;
+            background: radial-gradient(circle at 30% 70%, rgba(192,96,77,0.15) 0%, transparent 50%),
+                        radial-gradient(circle at 70% 30%, rgba(255,255,255,0.05) 0%, transparent 50%);
+            animation: subtle-shift 20s ease-in-out infinite alternate;
+        }
+
+        @keyframes subtle-shift {
+            0% { transform: translate(0, 0); }
+            100% { transform: translate(-2%, 2%); }
+        }
+
+        .header-content {
+            position: relative;
+            z-index: 1;
+            max-width: 800px;
+            margin: 0 auto;
+        }
+
+        .site-header .icon-top {
+            font-size: 3rem;
+            margin-bottom: 1rem;
+            display: block;
+        }
+
+        .site-header h1 {
+            font-family: var(--font-serif);
+            font-size: 2.6rem;
+            font-weight: 700;
+            letter-spacing: -0.5px;
+            margin-bottom: 0.5rem;
+            line-height: 1.2;
+        }
+
+        .site-header .subtitle {
+            font-size: 1.15rem;
+            font-weight: 300;
+            opacity: 0.9;
+            margin-bottom: 1.5rem;
+        }
+
+        .site-header .meta {
+            font-size: 0.95rem;
+            opacity: 0.7;
+            border-top: 1px solid rgba(255,255,255,0.2);
+            padding-top: 1rem;
+            margin-top: 0.5rem;
+        }
+
+        .site-header .meta span {
+            display: inline-block;
+            margin: 0 0.75rem;
+        }
+
+        /* INTRO */
+        .intro {
+            max-width: 860px;
+            margin: 2.5rem auto 1.5rem;
+            padding: 0 1.5rem;
+            text-align: center;
+        }
+
+        .intro p {
+            font-size: 1.08rem;
+            color: var(--text-light);
+            line-height: 1.8;
+        }
+
+        /* GRID DE CARDS */
+        .cards-section {
+            max-width: 1100px;
+            margin: 2rem auto 3rem;
+            padding: 0 1.5rem;
+        }
+
+        .cards-section h2 {
+            font-family: var(--font-serif);
+            font-size: 1.6rem;
+            text-align: center;
+            margin-bottom: 2rem;
+            color: var(--primary);
+        }
+
+        .cards-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(300px, 1fr));
+            gap: 1.5rem;
+        }
+
+        .card {
+            background: var(--bg-card);
+            border: 1px solid var(--border);
+            border-radius: var(--radius);
+            padding: 2rem 1.75rem;
+            text-decoration: none;
+            color: var(--text);
+            transition: all 0.3s ease;
+            box-shadow: var(--shadow);
+            display: flex;
+            flex-direction: column;
+            position: relative;
+            overflow: hidden;
+        }
+
+        .card::before {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: 0;
+            right: 0;
+            height: 4px;
+            background: var(--accent);
+            transform: scaleX(0);
+            transition: transform 0.3s ease;
+            transform-origin: left;
+        }
+
+        .card:hover {
+            box-shadow: var(--shadow-hover);
+            transform: translateY(-4px);
+            border-color: var(--accent-light);
+        }
+
+        .card:hover::before {
+            transform: scaleX(1);
+        }
+
+        .card .card-icon {
+            font-size: 2.2rem;
+            margin-bottom: 0.75rem;
+        }
+
+        .card .card-number {
+            font-size: 0.75rem;
+            font-weight: 700;
+            text-transform: uppercase;
+            letter-spacing: 2px;
+            color: var(--accent);
+            margin-bottom: 0.3rem;
+        }
+
+        .card h3 {
+            font-family: var(--font-serif);
+            font-size: 1.3rem;
+            margin-bottom: 0.6rem;
+            line-height: 1.3;
+        }
+
+        .card p {
+            font-size: 0.93rem;
+            color: var(--text-light);
+            line-height: 1.6;
+            flex-grow: 1;
+        }
+
+        .card .card-tag {
+            display: inline-block;
+            margin-top: 1rem;
+            font-size: 0.78rem;
+            color: var(--accent);
+            font-weight: 600;
+            letter-spacing: 0.5px;
+        }
+
+        /* FOOTER */
+        .site-footer {
+            background: var(--primary);
+            color: rgba(255,255,255,0.6);
+            text-align: center;
+            padding: 2rem 1.5rem;
+            font-size: 0.88rem;
+            line-height: 1.7;
+        }
+
+        .site-footer strong {
+            color: rgba(255,255,255,0.9);
+        }
+
+        /* RESPONSIVIDADE */
+        @media (max-width: 700px) {
+            .site-header h1 { font-size: 1.8rem; }
+            .site-header .subtitle { font-size: 1rem; }
+            .cards-grid { grid-template-columns: 1fr; }
+            .site-header .meta span { display: block; margin: 0.2rem 0; }
+        }
+
+        /* IMPRESSÃO */
+        @media print {
+            .site-header { background: #fff; color: #000; border-bottom: 2px solid #000; }
+            .site-header::before { display: none; }
+            .card { break-inside: avoid; box-shadow: none; border: 1px solid #ccc; }
+            .card:hover { transform: none; }
+            .site-footer { background: #fff; color: #333; border-top: 1px solid #ccc; }
+            body { background: #fff; }
+        }
+    </style>
+</head>
+<body>
+
+<header class="site-header">
+    <div class="header-content">
+        <span class="icon-top">🏛️</span>
+        <h1>Filosofia & Inteligência Artificial</h1>
+        <p class="subtitle">Oficina Universitária — Pensamento Crítico na Era dos Modelos de Linguagem</p>
+        <div class="meta">
+            <span>👤 [Nome do Professor]</span>
+            <span>🏫 [Universidade]</span>
+            <span>📅 2025</span>
+        </div>
+    </div>
+</header>
+
+<section class="intro">
+    <p>
+        Este site reúne o material completo para uma oficina sobre Inteligência Artificial 
+        dirigida a estudantes de Filosofia e Ciências Humanas. O objetivo não é ensinar a usar IA — 
+        é aprender a <em>pensar filosoficamente</em> sobre ela: seus pressupostos, seus limites, 
+        seus perigos e suas possibilidades. Navegue pelos módulos abaixo na ordem sugerida 
+        ou conforme sua necessidade.
+    </p>
+</section>
+
+<section class="cards-section">
+    <h2>Módulos & Materiais</h2>
+    <div class="cards-grid">
+
+        <a href="analise.html" class="card">
+            <div class="card-icon">🔍</div>
+            <div class="card-number">Módulo 01</div>
+            <h3>Análise Completa: IA e Estudantes de Filosofia Hoje</h3>
+            <p>Contexto histórico e técnico das IAs generativas, cenário do uso universitário no Brasil, impactos positivos e negativos, análise pelos quatro eixos temáticos da oficina.</p>
+            <span class="card-tag">Leitura preparatória →</span>
+        </a>
+
+        <a href="dilemas.html" class="card">
+            <div class="card-icon">⚖️</div>
+            <div class="card-number">Módulo 02</div>
+            <h3>Questões, Dilemas e Casos Hipotéticos</h3>
+            <p>Oito dilemas filosóficos organizados por eixo temático e cinco casos hipotéticos detalhados para reflexão e debate, em diálogo com Searle, Dennett e Chalmers.</p>
+            <span class="card-tag">Material de debate →</span>
+        </a>
+
+        <a href="material-professor.html" class="card">
+            <div class="card-icon">🎓</div>
+            <div class="card-number">Módulo 03</div>
+            <h3>Material Base para o Professor</h3>
+            <p>Guia pedagógico completo: objetivos, mapa conceitual, orientações didáticas, referências bibliográficas comentadas, recursos digitais, FAQ e estratégias de avaliação.</p>
+            <span class="card-tag">Guia docente →</span>
+        </a>
+
+        <a href="roteiros.html" class="card">
+            <div class="card-icon">📋</div>
+            <div class="card-number">Módulo 04</div>
+            <h3>Roteiros de Oficina</h3>
+            <p>Três roteiros completos para encontro único: Express (2h), Padrão (3–4h) e Intensivo (4–6h), com tabelas de tempo, instruções e notas ao professor.</p>
+            <span class="card-tag">Planejamento →</span>
+        </a>
+
+        <a href="oficina.html" class="card">
+            <div class="card-icon">🛠️</div>
+            <div class="card-number">Módulo 05</div>
+            <h3>A Oficina Completa</h3>
+            <p>O módulo mais extenso: conteúdo integral dos cinco módulos temáticos, atividades práticas, biblioteca de 20+ prompts comentados e encerramento com síntese crítica.</p>
+            <span class="card-tag">Material central →</span>
+        </a>
+
+        <a href="glossario.html" class="card">
+            <div class="card-icon">📖</div>
+            <div class="card-number">Referência</div>
+            <h3>Glossário Técnico Bilíngue</h3>
+            <p>Mais de 30 termos essenciais em português e inglês, com definições acessíveis e notas filosóficas. Cobre IA, LLMs, ética, epistemologia e filosofia da mente.</p>
+            <span class="card-tag">Consulta rápida →</span>
+        </a>
+
+    </div>
+</section>
+
+<footer class="site-footer">
+    <p>
+        <strong>Filosofia & Inteligência Artificial — Oficina Universitária</strong><br>
+        Material elaborado para uso pedagógico em universidade pública brasileira.<br>
+        Distribuição livre para fins educacionais, com devida atribuição.<br>
+        <em>[Nome do Professor] · [Universidade] · 2025</em>
+    </p>
+</footer>
+
+</body>
+</html>

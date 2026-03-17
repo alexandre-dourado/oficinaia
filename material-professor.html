@@ -1,0 +1,409 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Material Base para o Professor</title>
+    <style>
+        :root {
+            --primary: #1a2332; --secondary: #2c3e50; --accent: #c0604d; --accent-light: #d4816f;
+            --bg: #f5f2ed; --bg-card: #ffffff; --text: #1a2332; --text-light: #5a6a7a;
+            --border: #d6cfc7; --shadow: 0 4px 20px rgba(26,35,50,0.08); --radius: 12px;
+            --font-serif: 'Georgia', 'Times New Roman', serif; --font-sans: 'Segoe UI', 'Helvetica Neue', Arial, sans-serif;
+        }
+        * { margin: 0; padding: 0; box-sizing: border-box; }
+        body { font-family: var(--font-sans); background: var(--bg); color: var(--text); line-height: 1.8; }
+        .top-nav { background: var(--primary); padding: 0.9rem 1.5rem; display: flex; justify-content: space-between; align-items: center; position: sticky; top: 0; z-index: 100; }
+        .top-nav a { color: #fff; text-decoration: none; font-size: 0.9rem; opacity: 0.85; }
+        .top-nav a:hover { opacity: 1; }
+        .top-nav .site-name { font-family: var(--font-serif); font-weight: 700; font-size: 1rem; opacity: 1; }
+        .page-header { background: linear-gradient(135deg, var(--primary), var(--secondary)); color: #fff; padding: 3rem 1.5rem 2.5rem; text-align: center; }
+        .page-header h1 { font-family: var(--font-serif); font-size: 2.2rem; max-width: 800px; margin: 0 auto 0.5rem; }
+        .page-header .subtitle { font-size: 1.05rem; opacity: 0.8; max-width: 650px; margin: 0 auto; }
+
+        .toc { max-width: 860px; margin: 2rem auto; padding: 1.5rem 2rem; background: var(--bg-card); border: 1px solid var(--border); border-radius: var(--radius); box-shadow: var(--shadow); }
+        .toc h2 { font-family: var(--font-serif); font-size: 1.2rem; margin-bottom: 0.8rem; color: var(--accent); }
+        .toc ol { padding-left: 1.5rem; }
+        .toc li { margin-bottom: 0.35rem; }
+        .toc a { color: var(--primary); text-decoration: none; border-bottom: 1px dotted var(--border); }
+        .toc a:hover { color: var(--accent); }
+
+        .content { max-width: 860px; margin: 0 auto 3rem; padding: 0 1.5rem; }
+        .content h2 { font-family: var(--font-serif); font-size: 1.65rem; margin: 2.5rem 0 1rem; padding-bottom: 0.5rem; border-bottom: 2px solid var(--accent); color: var(--primary); }
+        .content h3 { font-family: var(--font-serif); font-size: 1.25rem; margin: 1.8rem 0 0.7rem; color: var(--secondary); }
+        .content h4 { font-size: 1.05rem; margin: 1.2rem 0 0.5rem; color: var(--accent); font-weight: 700; }
+        .content p { margin-bottom: 1rem; text-align: justify; }
+        .content ul, .content ol { margin-bottom: 1rem; padding-left: 1.8rem; }
+        .content li { margin-bottom: 0.4rem; }
+        .content table { width: 100%; border-collapse: collapse; margin: 1.5rem 0; font-size: 0.93rem; }
+        .content th, .content td { padding: 0.7rem 1rem; border: 1px solid var(--border); text-align: left; }
+        .content th { background: var(--primary); color: #fff; font-weight: 600; }
+        .content tr:nth-child(even) { background: #f9f7f4; }
+
+        .highlight-box { background: #eaf0f7; border-left: 4px solid var(--secondary); padding: 1.2rem 1.5rem; margin: 1.5rem 0; border-radius: 0 var(--radius) var(--radius) 0; }
+        .highlight-box strong { color: var(--primary); }
+        .citation-box { background: var(--bg-card); border-left: 4px solid var(--accent); padding: 1.2rem 1.5rem; margin: 1.5rem 0; font-family: var(--font-serif); font-style: italic; border-radius: 0 var(--radius) var(--radius) 0; box-shadow: var(--shadow); }
+        .citation-box .author { font-style: normal; font-size: 0.9rem; color: var(--text-light); margin-top: 0.5rem; display: block; }
+        .example-box { background: #f7f4ef; border: 1px solid var(--border); padding: 1.2rem 1.5rem; margin: 1.5rem 0; border-radius: var(--radius); }
+        .example-box::before { content: '📌 Exemplo'; display: block; font-weight: 700; font-size: 0.85rem; color: var(--accent); margin-bottom: 0.5rem; text-transform: uppercase; letter-spacing: 1px; }
+        .warning-box { background: #fef3f0; border-left: 4px solid #e74c3c; padding: 1.2rem 1.5rem; margin: 1.5rem 0; border-radius: 0 var(--radius) var(--radius) 0; }
+        .warning-box::before { content: '⚠️ Atenção'; display: block; font-weight: 700; font-size: 0.85rem; color: #e74c3c; margin-bottom: 0.5rem; text-transform: uppercase; letter-spacing: 1px; }
+        .prompt-box { background: #1a2332; color: #e8e0d6; padding: 1.2rem 1.5rem; margin: 1.5rem 0; border-radius: var(--radius); font-family: 'Courier New', monospace; font-size: 0.92rem; line-height: 1.6; }
+
+        .faq-item { background: var(--bg-card); border: 1px solid var(--border); border-radius: var(--radius); padding: 1.5rem; margin: 1rem 0; box-shadow: var(--shadow); }
+        .faq-item .faq-q { font-family: var(--font-serif); font-weight: 700; color: var(--primary); margin-bottom: 0.5rem; font-size: 1.05rem; }
+        .faq-item .faq-q::before { content: '❓ '; }
+        .faq-item .faq-a { color: var(--text-light); }
+        .faq-item .faq-a::before { content: '💬 '; }
+
+        .provocations { background: linear-gradient(135deg, #2c3e50, #1a2332); color: #fff; padding: 2rem; margin: 3rem 0 1rem; border-radius: var(--radius); }
+        .provocations h2 { color: var(--accent-light); border-bottom: 1px solid rgba(255,255,255,0.2); font-size: 1.4rem; font-family: var(--font-serif); padding-bottom: 0.5rem; margin-bottom: 1rem; }
+        .provocations ol { padding-left: 1.5rem; }
+        .provocations li { margin-bottom: 0.7rem; opacity: 0.92; }
+
+        .page-footer { text-align: center; padding: 2rem 1.5rem; font-size: 0.88rem; color: var(--text-light); border-top: 1px solid var(--border); }
+        .btn-back { display: inline-block; background: var(--accent); color: #fff; padding: 0.6rem 1.5rem; border-radius: 6px; text-decoration: none; font-size: 0.9rem; margin-top: 1rem; transition: background 0.2s; }
+        .btn-back:hover { background: var(--accent-light); }
+
+        @media (max-width: 700px) {
+            .page-header h1 { font-size: 1.6rem; }
+            .content table { font-size: 0.82rem; }
+            .content th, .content td { padding: 0.4rem 0.5rem; }
+        }
+        @media print {
+            .top-nav, .btn-back { display: none; }
+            .page-header { background: #fff; color: #000; border-bottom: 2px solid #000; }
+            .provocations { background: #f5f5f5; color: #000; border: 1px solid #333; }
+            .provocations h2 { color: #333; }
+            body { background: #fff; font-size: 11pt; }
+        }
+    </style>
+</head>
+<body>
+
+<nav class="top-nav">
+    <a href="index.html" class="site-name">🏛️ Filosofia & IA</a>
+    <a href="index.html">← Voltar ao índice</a>
+</nav>
+
+<header class="page-header">
+    <h1>🎓 Material Base para o Professor</h1>
+    <p class="subtitle">Guia pedagógico completo para condução da oficina</p>
+</header>
+
+<nav class="toc">
+    <h2>Sumário</h2>
+    <ol>
+        <li><a href="#s1">Objetivos pedagógicos</a></li>
+        <li><a href="#s2">Mapa conceitual dos conteúdos</a></li>
+        <li><a href="#s3">Orientações didáticas por perfil de turma</a></li>
+        <li><a href="#s4">Como introduzir o tema sem tecnicismos</a></li>
+        <li><a href="#s5">Estratégias para lidar com resistências</a></li>
+        <li><a href="#s6">Referências bibliográficas essenciais</a></li>
+        <li><a href="#s7">Recursos digitais recomendados</a></li>
+        <li><a href="#s8">Sugestões de avaliação e atividades</a></li>
+        <li><a href="#s9">FAQ — Perguntas frequentes dos estudantes</a></li>
+        <li><a href="#s10">Provocações Finais (para o professor)</a></li>
+    </ol>
+</nav>
+
+<main class="content">
+
+    <!-- SEÇÃO 1 -->
+    <h2 id="s1">1. Objetivos Pedagógicos</h2>
+
+    <h3>1.1 Objetivo geral</h3>
+    <p>Capacitar estudantes de Filosofia e Ciências Humanas a analisar criticamente o fenômeno da inteligência artificial — em particular dos Large Language Models (LLMs) — a partir de referenciais filosóficos sólidos, desenvolvendo postura reflexiva, autonomia intelectual e competência para o uso ético e produtivo dessas ferramentas.</p>
+
+    <h3>1.2 Objetivos específicos</h3>
+    <ol>
+        <li><strong>Compreender</strong> o que são LLMs, como funcionam (em termos acessíveis) e quais são seus limites técnicos e epistêmicos.</li>
+        <li><strong>Analisar</strong> os impactos sociopolíticos da IA generativa — desinformação, vieses, concentração de poder, ameaças à democracia.</li>
+        <li><strong>Problematizar</strong> o estatuto ontológico e cognitivo dos LLMs à luz da filosofia da mente (Searle, Dennett, Chalmers).</li>
+        <li><strong>Refletir</strong> sobre questões de ética acadêmica: autoria, plágio, integridade intelectual, uso responsável.</li>
+        <li><strong>Avaliar</strong> a confiabilidade epistêmica dos outputs de IA: alucinação, justificação, verdade, fontes.</li>
+        <li><strong>Desenvolver</strong> competências práticas para uso consciente e ético de IA como ferramenta de pesquisa, estudo e escrita acadêmica.</li>
+        <li><strong>Produzir</strong> posicionamento filosófico próprio sobre o fenômeno, articulando argumentos fundamentados.</li>
+    </ol>
+
+    <!-- SEÇÃO 2 -->
+    <h2 id="s2">2. Mapa Conceitual dos Conteúdos</h2>
+
+    <div class="highlight-box">
+        <strong>Estrutura do mapa:</strong> O conteúdo da oficina se organiza em quatro eixos temáticos interconectados, com um núcleo técnico-conceitual e uma camada prática. Abaixo, a representação em forma de tabela relacional.
+    </div>
+
+    <table>
+        <thead>
+            <tr>
+                <th>Eixo Temático</th>
+                <th>Conceitos-chave</th>
+                <th>Autores de referência</th>
+                <th>Conexões com outros eixos</th>
+            </tr>
+        </thead>
+        <tbody>
+            <tr>
+                <td><strong>1. Impactos sociopolíticos</strong></td>
+                <td>Desinformação, deepfake, viés algorítmico, concentração de poder, vigilância, democracia</td>
+                <td>Bender & Gebru (2021), Zuboff (2019), O'Neil (2016), Freedom House</td>
+                <td>→ Eixo 4 (verdade e fontes); → Eixo 3 (responsabilidade)</td>
+            </tr>
+            <tr>
+                <td><strong>2. Filosofia da mente</strong></td>
+                <td>Compreensão vs. simulação, consciência, intencionalidade, qualia, emergência</td>
+                <td>Searle (1980, 1992), Dennett (1991, 2017), Chalmers (1996, 2022)</td>
+                <td>→ Eixo 4 (o que a IA "sabe"?); → Eixo 3 (agência e autoria)</td>
+            </tr>
+            <tr>
+                <td><strong>3. Ética acadêmica</strong></td>
+                <td>Autoria, plágio, integridade, honestidade intelectual, responsabilidade epistêmica</td>
+                <td>UNESCO (2023), políticas institucionais, Foucault ("O que é um Autor?")</td>
+                <td>→ Eixo 2 (quem é o "autor" se IA escreve?); → Eixo 1 (desigualdade no acesso)</td>
+            </tr>
+            <tr>
+                <td><strong>4. Epistemologia</strong></td>
+                <td>Alucinação, justificação, verdade, testemunho, confiabilidade, calibração epistêmica</td>
+                <td>Epistemologia analítica (Gettier, Goldman, Lackey), Floridi (2014)</td>
+                <td>→ Eixo 1 (desinformação como problema epistêmico); → Eixo 2 (IA "sabe"?)</td>
+            </tr>
+            <tr>
+                <td><strong>Núcleo técnico</strong></td>
+                <td>LLM, Transformer, tokenização, treinamento, RLHF, parâmetros, probabilidade</td>
+                <td>Vaswani et al. (2017), Bender & Koller (2020)</td>
+                <td>→ Todos os eixos (base de compreensão necessária)</td>
+            </tr>
+            <tr>
+                <td><strong>Camada prática</strong></td>
+                <td>Prompts, verificação, uso ético, limites, boas práticas</td>
+                <td>—</td>
+                <td>→ Todos os eixos (aplicação)</td>
+            </tr>
+        </tbody>
+    </table>
+
+    <!-- SEÇÃO 3 -->
+    <h2 id="s3">3. Orientações Didáticas por Perfil de Turma</h2>
+
+    <h3>3.1 Turmas iniciantes (1º–2º ano de Filosofia ou Humanas em geral)</h3>
+    <ul>
+        <li><strong>Ênfase:</strong> Partir do concreto. Começar com exemplos de uso de IA que os estudantes reconheçam (ChatGPT para trabalhos, tradução, resumos). Só depois introduzir as questões filosóficas.</li>
+        <li><strong>Linguagem:</strong> Evitar jargão técnico e filosófico sem explicação. Apresentar Searle, Dennett e Chalmers de forma narrativa (contar a história do argumento, não citar formalmente).</li>
+        <li><strong>Atividades:</strong> Privilegiar atividades de grupo, discussão guiada, casos hipotéticos simples. Evitar debates formais que podem inibir.</li>
+        <li><strong>Cuidado:</strong> Não pressupor que todos usam IA — alguns podem não ter acesso. Não pressupor que ninguém usa — a maioria provavelmente já usa.</li>
+        <li><strong>Duração recomendada:</strong> Roteiro A (Express) ou Roteiro B (Padrão).</li>
+    </ul>
+
+    <h3>3.2 Turmas avançadas (3º–4º ano de Filosofia)</h3>
+    <ul>
+        <li><strong>Ênfase:</strong> Partir dos problemas filosóficos. Estudantes avançados estão mais preparados para lidar com abstrações e para conectar o debate sobre IA com temas que já conhecem (filosofia da linguagem, epistemologia, ética).</li>
+        <li><strong>Linguagem:</strong> Pode-se usar terminologia filosófica com mais liberdade, fazendo referências diretas a textos de Searle, Dennett e Chalmers.</li>
+        <li><strong>Atividades:</strong> Debates estruturados, análise de textos primários (trechos de "Minds, Brains, and Programs", por exemplo), produção de posicionamento escrito.</li>
+        <li><strong>Cuidado:</strong> Turmas avançadas podem ter posições pré-formadas muito fortes (seja tecnofobia, seja tecnofilia). Desafie ambas.</li>
+        <li><strong>Duração recomendada:</strong> Roteiro B (Padrão) ou Roteiro C (Intensivo).</li>
+    </ul>
+
+    <h3>3.3 Turmas mistas (Humanas/Sociais)</h3>
+    <ul>
+        <li><strong>Ênfase:</strong> Priorizar os eixos 1 (sociopolítico) e 3 (ética acadêmica), que têm apelo mais amplo. Usar o eixo 2 (filosofia da mente) como contraponto provocador, não como conteúdo central.</li>
+        <li><strong>Linguagem:</strong> Máxima acessibilidade. Usar analogias, exemplos cotidianos, vídeos curtos.</li>
+        <li><strong>Atividades:</strong> Dinâmicas de grupo, sondagens anônimas (usar Mentimeter ou similar), análise de manchetes e notícias.</li>
+        <li><strong>Duração recomendada:</strong> Roteiro A (Express).</li>
+    </ul>
+
+    <!-- SEÇÃO 4 -->
+    <h2 id="s4">4. Como Introduzir o Tema sem Tecnicismos</h2>
+
+    <p>A abertura da oficina é crucial. O objetivo é criar engajamento imediato sem alienar ninguém com jargão técnico. Seguem estratégias testadas:</p>
+
+    <h4>Estratégia 1 — A pergunta provocadora</h4>
+    <p>Comece com uma pergunta direta: <em>"Quem aqui já usou o ChatGPT ou outra IA para alguma atividade da faculdade?"</em>. Peça que levantem a mão (ou usem uma ferramenta anônima). Depois pergunte: <em>"E quem sabe explicar, mesmo que superficialmente, como ele funciona?"</em>. A discrepância entre as duas respostas é, em si, uma provocação filosófica: <strong>usamos o que não compreendemos</strong>.</p>
+
+    <h4>Estratégia 2 — O jogo de adivinhação</h4>
+    <p>Projete dois parágrafos sobre um tema filosófico — um escrito por estudante, outro gerado por IA. Peça que a turma identifique qual é qual. Discuta o resultado: se não conseguem distinguir, o que isso significa?</p>
+
+    <h4>Estratégia 3 — A citação perturbadora</h4>
+    <p>Projete a seguinte citação e pergunte quem disse:</p>
+    <div class="citation-box">
+        "A pergunta não é se as máquinas pensam, mas se os seres humanos pensam. A resposta pode não ser tão óbvia quanto parece."
+        <span class="author">— B. F. Skinner (atribuída, frequentemente citada em debates sobre IA)</span>
+    </div>
+
+    <h4>Estratégia 4 — O demo ao vivo</h4>
+    <p>Se houver internet disponível, faça uma demonstração ao vivo: pergunte ao ChatGPT algo sobre um tema filosófico que a turma conhece. Peça que avaliem a resposta. Identifiquem erros, simplificações, virtudes. Isso transforma o abstrato em concreto.</p>
+
+    <div class="warning-box">
+        <strong>Não comece pela parte técnica.</strong> Explicar como funcionam redes neurais, tokens e parâmetros de cara é a maneira mais eficaz de perder a atenção de uma turma de Humanidades. Chegue ao técnico <em>depois</em> que o interesse filosófico estiver estabelecido.
+    </div>
+
+    <!-- SEÇÃO 5 -->
+    <h2 id="s5">5. Estratégias para Lidar com Resistências</h2>
+
+    <h3>5.1 Perfil: Entusiasta acrítico</h3>
+    <p><strong>Características:</strong> "A IA é incrível, vai resolver tudo, quem resistir vai ficar para trás." Tende a desconsiderar riscos e a naturalizar o uso irrestrito.</p>
+    <p><strong>Estratégias:</strong></p>
+    <ul>
+        <li>Não confronte diretamente — isso reforça a posição. Em vez disso, faça perguntas socráticas: "Se a IA é tão boa assim, por que você precisa da universidade?"</li>
+        <li>Apresente casos concretos de falhas: referências alucinadas, vieses documentados, exemplos de manipulação.</li>
+        <li>Use o argumento de Searle como provocação: "Se o ChatGPT não entende o que diz, o que você está realmente obtendo dele?"</li>
+        <li>Reconheça os benefícios legítimos antes de problematizar — isso evita a postura defensiva.</li>
+    </ul>
+
+    <h3>5.2 Perfil: Cético total / Tecnófobo</h3>
+    <p><strong>Características:</strong> "Isso é lixo. Nunca vou usar. Isso não é filosofia." Pode se recusar a engajar com o tema.</p>
+    <p><strong>Estratégias:</strong></p>
+    <ul>
+        <li>Valide a preocupação: "Sua desconfiança é filosoficamente saudável. Mas desconfiar <em>sem investigar</em> não é ceticismo — é dogmatismo."</li>
+        <li>Mostre que o tema é filosoficamente genuíno: Searle, Dennett e Chalmers não são figuras marginais; o debate sobre IA está no centro da filosofia analítica contemporânea.</li>
+        <li>Argumente pelo pragmatismo: mesmo que o estudante não use IA, seus colegas usam, seus futuros alunos usarão, a sociedade inteira é afetada. Recusar o engajamento é abdicar da posição crítica.</li>
+    </ul>
+
+    <h3>5.3 Perfil: Indiferente / Desengajado</h3>
+    <p><strong>Características:</strong> "Tanto faz. Não me interessa."</p>
+    <p><strong>Estratégias:</strong></p>
+    <ul>
+        <li>Use casos que toquem a vida concreta do estudante: "Imagine que seu TCC é rejeitado porque o professor acha que foi escrito por IA — mas não foi."</li>
+        <li>Atividades práticas e interativas são mais eficazes do que exposição para esse perfil.</li>
+        <li>Sondagem inicial anônima: perguntar sobre uso de IA, receios, curiosidades — pode revelar interesse latente.</li>
+    </ul>
+
+    <!-- SEÇÃO 6 -->
+    <h2 id="s6">6. Referências Bibliográficas Essenciais (Comentadas)</h2>
+
+    <h3>6.1 Filosofia da mente e IA</h3>
+    <ul>
+        <li><strong>SEARLE, John. "Minds, Brains, and Programs" (1980).</strong> <em>Behavioral and Brain Sciences</em>, 3(3), 417-424. — O texto fundador. Apresenta o argumento do Quarto Chinês. Leitura obrigatória; curto e acessível, ideal para uso direto em aula.</li>
+        <li><strong>DENNETT, Daniel. <em>Consciousness Explained</em> (1991).</strong> — Texto denso, mas o capítulo sobre "heterofenomenologia" é especialmente relevante para o debate sobre o que podemos saber sobre a "experiência" de uma IA.</li>
+        <li><strong>CHALMERS, David. <em>Reality+: Virtual Worlds and the Problems of Philosophy</em> (2022).</strong> — Livro mais recente e acessível que <em>The Conscious Mind</em>. Discute IA, simulação, realidade virtual e consciência em linguagem clara.</li>
+        <li><strong>BENDER, Emily; KOLLER, Alexander. "Climbing towards NLU: On Meaning, Form, and Understanding in the Age of Data" (2020).</strong> <em>ACL 2020</em>. — Artigo fundamental sobre a distinção entre forma linguística e significado. Argumenta que LLMs manipulam formas sem acesso a significados.</li>
+    </ul>
+
+    <h3>6.2 Ética e IA</h3>
+    <ul>
+        <li><strong>BENDER, Emily; GEBRU, Timnit et al. "On the Dangers of Stochastic Parrots" (2021).</strong> — O artigo que custou a Gebru seu cargo no Google. Analisa riscos ambientais, de viés e de poder na criação de LLMs cada vez maiores.</li>
+        <li><strong>UNESCO. <em>Guidance for Generative AI in Education and Research</em> (2023).</strong> — Documento oficial, gratuito, com recomendações para instituições educacionais. Bom ponto de referência institucional.</li>
+        <li><strong>FLORIDI, Luciano. <em>The Ethics of Artificial Intelligence</em> (2023).</strong> — Coletânea de ensaios que cobre ética informacional, agência artificial e governança da IA.</li>
+    </ul>
+
+    <h3>6.3 Epistemologia e informação</h3>
+    <ul>
+        <li><strong>FLORIDI, Luciano. <em>The Fourth Revolution</em> (2014).</strong> — Introduz a "infoesfera" e discute como tecnologias da informação transformam a condição epistêmica humana.</li>
+        <li><strong>GOLDMAN, Alvin. <em>Knowledge in a Social World</em> (1999).</strong> — Epistemologia social; especialmente relevante para discutir confiança em fontes e testemunho.</li>
+    </ul>
+
+    <h3>6.4 Impactos sociais e políticos</h3>
+    <ul>
+        <li><strong>ZUBOFF, Shoshana. <em>The Age of Surveillance Capitalism</em> (2019).</strong> — Análise monumental do capitalismo de vigilância. Embora anterior aos LLMs, fornece o arcabouço para entender a economia política da IA.</li>
+        <li><strong>O'NEIL, Cathy. <em>Weapons of Math Destruction</em> (2016).</strong> — Casos concretos de como algoritmos perpetuam desigualdades. Acessível e impactante.</li>
+        <li><strong>FREEDOM HOUSE. <em>Freedom on the Net 2023</em>.</strong> — Relatório anual com dados sobre uso de IA em censura e desinformação governamental.</li>
+    </ul>
+
+    <h3>6.5 Contexto brasileiro</h3>
+    <ul>
+        <li><strong>CETIC.BR / NIC.BR. <em>TIC Educação 2023</em>.</strong> — Dados sobre uso de tecnologias por estudantes e professores no Brasil.</li>
+        <li><strong>BRASIL. Projeto de Lei nº 2338/2023 (Marco Regulatório da IA).</strong> — Proposta de regulamentação da IA no Brasil. Importante para discutir o cenário institucional e jurídico.</li>
+    </ul>
+
+    <!-- SEÇÃO 7 -->
+    <h2 id="s7">7. Recursos Digitais Recomendados</h2>
+
+    <h3>7.1 Vídeos</h3>
+    <ul>
+        <li><strong>"What Is ChatGPT Doing... and Why Does It Work?" — Stephen Wolfram (YouTube, 2023).</strong> — Explicação técnica acessível de como LLMs funcionam. ~1h. Bom para professores que querem aprofundar a parte técnica.</li>
+        <li><strong>"AI and the Future of Humanity" — Yuval Noah Harari (Frontiers Forum, YouTube, 2023).</strong> — Provocativo e acessível. Bom para abertura com turmas mistas.</li>
+        <li><strong>"The Alignment Problem" — Brian Christian (Long Now Foundation, YouTube).</strong> — Sobre o problema do alinhamento de valores em IA.</li>
+        <li><strong>Canal "Computerphile" (YouTube).</strong> — Vídeos curtos e didáticos sobre conceitos de IA e computação.</li>
+    </ul>
+
+    <h3>7.2 Podcasts</h3>
+    <ul>
+        <li><strong>"Machine Learning Street Talk" (em inglês).</strong> — Entrevistas aprofundadas com pesquisadores. Episódios com Bender, Mitchell e outros são especialmente relevantes.</li>
+        <li><strong>"Café da Manhã" (Folha de S.Paulo).</strong> — Episódios periódicos sobre IA, regulamentação e impactos no Brasil.</li>
+        <li><strong>"Tecnocracia" (podcast brasileiro).</strong> — Discussões críticas sobre tecnologia e sociedade.</li>
+    </ul>
+
+    <h3>7.3 Ferramentas para demonstração</h3>
+    <ul>
+        <li><strong>ChatGPT (OpenAI) — chat.openai.com:</strong> Ferramenta mais popular. Versão gratuita disponível. Ideal para demonstrações ao vivo.</li>
+        <li><strong>Claude (Anthropic) — claude.ai:</strong> Alternativa com respostas frequentemente mais cautelosas.</li>
+        <li><strong>Perplexity AI — perplexity.ai:</strong> LLM com citação de fontes. Útil para demonstrar a diferença entre IA com e sem referências.</li>
+        <li><strong>Consensus — consensus.app:</strong> IA focada em busca de artigos acadêmicos. Útil para discutir verificação de fontes.</li>
+    </ul>
+
+    <!-- SEÇÃO 8 -->
+    <h2 id="s8">8. Sugestões de Avaliação e Atividades Complementares</h2>
+
+    <h3>8.1 Avaliação formativa (durante a oficina)</h3>
+    <ul>
+        <li><strong>Sondagem inicial e final:</strong> Aplicar um breve questionário (3-5 perguntas) no início e no final da oficina para medir mudança de percepção. Ex: "Em uma escala de 1 a 5, quanto você confia nas respostas do ChatGPT?"</li>
+        <li><strong>"Ticket de saída":</strong> Ao final, pedir que cada estudante escreva em um papel: (a) uma coisa que aprendeu; (b) uma coisa que ainda quer saber; (c) uma coisa com que discorda.</li>
+    </ul>
+
+    <h3>8.2 Atividades complementares (pós-oficina)</h3>
+    <ol>
+        <li><strong>Ensaio reflexivo (800-1200 palavras):</strong> "IA e minha formação filosófica: riscos e possibilidades" — com exigência de declaração sobre uso de IA.</li>
+        <li><strong>Análise comparativa:</strong> Pedir ao ChatGPT que explique um conceito filosófico; comparar com a explicação de um manual confiável; produzir análise crítica das diferenças.</li>
+        <li><strong>Diário de uso:</strong> Durante uma semana, registrar todas as vezes que usou (ou quis usar) IA, e para quê. Refletir sobre padrões.</li>
+        <li><strong>Debate estruturado:</strong> Dividir a turma em dois grupos: "LLMs compreendem linguagem" vs. "LLMs apenas simulam compreensão". Cada grupo prepara argumentos e contra-argumentos.</li>
+        <li><strong>Código de ética coletivo:</strong> A turma redige um documento com diretrizes de uso ético de IA para estudantes de Filosofia.</li>
+    </ol>
+
+    <!-- SEÇÃO 9 -->
+    <h2 id="s9">9. FAQ — Perguntas Frequentes dos Estudantes</h2>
+
+    <div class="faq-item">
+        <div class="faq-q">É proibido usar IA na faculdade?</div>
+        <div class="faq-a">Depende da instituição e do professor. A maioria das universidades brasileiras ainda não tem política clara. Mas "não proibido" não significa "sem regras". O princípio fundamental é: se você usar, declare; e nunca apresente como seu algo que não é. Consulte sempre as normas da sua instituição e, na dúvida, pergunte ao professor.</div>
+    </div>
+
+    <div class="faq-item">
+        <div class="faq-q">Usar IA para revisar meu texto é plágio?</div>
+        <div class="faq-a">Revisão gramatical e estilística por IA é, em geral, comparável ao uso de um corretor ortográfico avançado — não é plágio. O problema começa quando a "revisão" inclui reformulação de argumentos, geração de parágrafos novos ou reestruturação substancial do conteúdo. A fronteira é cinzenta, e por isso a transparência é essencial: declare o que usou e como.</div>
+    </div>
+
+    <div class="faq-item">
+        <div class="faq-q">O ChatGPT pode me ajudar a entender Hegel?</div>
+        <div class="faq-a">Pode ser um ponto de entrada, mas com ressalvas sérias. O ChatGPT tende a simplificar pensadores complexos, aplainar tensões conceituais e apresentar interpretações como se fossem consenso. Use-o como <em>primeiro contato</em>, nunca como <em>substituto</em> da leitura do texto original e de comentadores confiáveis. E sempre verifique as informações com outras fontes.</div>
+    </div>
+
+    <div class="faq-item">
+        <div class="faq-q">A IA vai substituir filósofos?</div>
+        <div class="faq-a">A IA pode simular o produto do trabalho filosófico (textos argumentativos, análises conceituais). Mas a filosofia não é um produto — é um processo de questionamento, vivido por sujeitos em contextos históricos e existenciais concretos. Uma IA pode gerar um texto "sobre" a morte; não pode morrer. Pode escrever "sobre" justiça; não pode ser injustiçada. A filosofia enraizada na experiência humana permanece insubstituível — mas isso não significa que a profissão acadêmica de filósofo esteja imune a transformações.</div>
+    </div>
+
+    <div class="faq-item">
+        <div class="faq-q">Se a IA "alucina", como posso confiar nela?</div>
+        <div class="faq-a">Não confie — verifique. Esse é o ponto. A IA não é uma fonte confiável no sentido tradicional; é uma ferramenta geradora de hipóteses que precisam ser checadas. Trate cada output como uma <em>sugestão</em>, não como uma <em>afirmação</em>. Sempre consulte fontes primárias e secundárias confiáveis para confirmar qualquer informação factual, especialmente referências bibliográficas.</div>
+    </div>
+
+    <div class="faq-item">
+        <div class="faq-q">O professor usa IA?</div>
+        <div class="faq-a">Essa pergunta é legítima e bem-vinda. Seja honesto: se você usa IA em algum aspecto do seu trabalho (preparação de aulas, pesquisa, revisão), diga. A transparência exigida dos estudantes deve se aplicar também ao professor. Isso modela a postura ética que a oficina pretende cultivar.</div>
+    </div>
+
+    <div class="faq-item">
+        <div class="faq-q">A IA tem consciência?</div>
+        <div class="faq-a">Essa é uma das perguntas mais difíceis da filosofia contemporânea, e a resposta honesta é: <em>não sabemos com certeza</em>. Os LLMs atuais provavelmente não são conscientes — não têm corpo, não têm história, não há evidência de experiência subjetiva. Mas o "provavelmente" importa. Searle diria que definitivamente não; Dennett diria que a pergunta pode estar mal formulada; Chalmers diria que não podemos ter certeza. Isso é filosofia em ação — não há resposta simples.</div>
+    </div>
+
+    <!-- SEÇÃO 10 -->
+    <div class="provocations" id="s10">
+        <h2>Provocações Finais — Para o Professor</h2>
+        <ol>
+            <li><strong>Você usou IA para preparar esta oficina?</strong> Se sim, com que critérios? Se não, por quê? A resposta a essa pergunta é um exercício de auto-exame que você deveria fazer antes de exigir transparência dos estudantes.</li>
+            <li><strong>Se um estudante usar IA de forma brilhante</strong> — formulando prompts sofisticados, verificando cada output, integrando o resultado com pensamento original —, isso é trapaça ou é uma nova competência intelectual que deveríamos ensinar?</li>
+            <li><strong>A oficina que você está prestes a ministrar pode estar obsoleta em seis meses.</strong> A velocidade da mudança tecnológica desafia os tempos da universidade. Como ensinar algo estável em um terreno instável?</li>
+            <li><strong>Você está preparado para ser surpreendido?</strong> Seus estudantes podem saber coisas sobre IA que você não sabe. A postura socrática — "sei que nada sei" — é especialmente pertinente neste tema.</li>
+            <li><strong>Se a filosofia é o compromisso com o pensamento livre e rigoroso</strong>, então a postura correta diante da IA não é nem celebração nem pânico — é exame. Está você examinando, ou reagindo?</li>
+        </ol>
+    </div>
+
+</main>
+
+<footer class="page-footer">
+    <a href="index.html" class="btn-back">← Voltar ao índice</a>
+    <p>Filosofia & Inteligência Artificial — Oficina Universitária · 2025</p>
+</footer>
+
+</body>
+</html>

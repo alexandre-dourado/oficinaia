@@ -1,0 +1,359 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Roteiros de Oficina</title>
+    <style>
+        :root {
+            --primary: #1a2332; --secondary: #2c3e50; --accent: #c0604d; --accent-light: #d4816f;
+            --bg: #f5f2ed; --bg-card: #ffffff; --text: #1a2332; --text-light: #5a6a7a;
+            --border: #d6cfc7; --shadow: 0 4px 20px rgba(26,35,50,0.08); --radius: 12px;
+            --font-serif: 'Georgia', 'Times New Roman', serif; --font-sans: 'Segoe UI', 'Helvetica Neue', Arial, sans-serif;
+        }
+        * { margin: 0; padding: 0; box-sizing: border-box; }
+        body { font-family: var(--font-sans); background: var(--bg); color: var(--text); line-height: 1.8; }
+        .top-nav { background: var(--primary); padding: 0.9rem 1.5rem; display: flex; justify-content: space-between; align-items: center; position: sticky; top: 0; z-index: 100; }
+        .top-nav a { color: #fff; text-decoration: none; font-size: 0.9rem; opacity: 0.85; }
+        .top-nav a:hover { opacity: 1; }
+        .top-nav .site-name { font-family: var(--font-serif); font-weight: 700; font-size: 1rem; opacity: 1; }
+        .page-header { background: linear-gradient(135deg, var(--primary), var(--secondary)); color: #fff; padding: 3rem 1.5rem 2.5rem; text-align: center; }
+        .page-header h1 { font-family: var(--font-serif); font-size: 2.2rem; max-width: 800px; margin: 0 auto 0.5rem; }
+        .page-header .subtitle { font-size: 1.05rem; opacity: 0.8; max-width: 650px; margin: 0 auto; }
+        .toc { max-width: 900px; margin: 2rem auto; padding: 1.5rem 2rem; background: var(--bg-card); border: 1px solid var(--border); border-radius: var(--radius); box-shadow: var(--shadow); }
+        .toc h2 { font-family: var(--font-serif); font-size: 1.2rem; margin-bottom: 0.8rem; color: var(--accent); }
+        .toc ol { padding-left: 1.5rem; }
+        .toc li { margin-bottom: 0.3rem; }
+        .toc a { color: var(--primary); text-decoration: none; border-bottom: 1px dotted var(--border); }
+        .toc a:hover { color: var(--accent); }
+        .content { max-width: 900px; margin: 0 auto 3rem; padding: 0 1.5rem; }
+        .content h2 { font-family: var(--font-serif); font-size: 1.65rem; margin: 2.5rem 0 1rem; padding-bottom: 0.5rem; border-bottom: 2px solid var(--accent); color: var(--primary); }
+        .content h3 { font-family: var(--font-serif); font-size: 1.25rem; margin: 1.8rem 0 0.7rem; color: var(--secondary); }
+        .content h4 { font-size: 1.05rem; margin: 1.2rem 0 0.5rem; color: var(--accent); font-weight: 700; }
+        .content p { margin-bottom: 1rem; text-align: justify; }
+        .content ul, .content ol { margin-bottom: 1rem; padding-left: 1.8rem; }
+        .content li { margin-bottom: 0.4rem; }
+        .content table { width: 100%; border-collapse: collapse; margin: 1.5rem 0; font-size: 0.9rem; }
+        .content th, .content td { padding: 0.6rem 0.8rem; border: 1px solid var(--border); text-align: left; vertical-align: top; }
+        .content th { background: var(--primary); color: #fff; font-weight: 600; font-size: 0.85rem; }
+        .content tr:nth-child(even) { background: #f9f7f4; }
+        .highlight-box { background: #eaf0f7; border-left: 4px solid var(--secondary); padding: 1.2rem 1.5rem; margin: 1.5rem 0; border-radius: 0 var(--radius) var(--radius) 0; }
+        .highlight-box strong { color: var(--primary); }
+        .warning-box { background: #fef3f0; border-left: 4px solid #e74c3c; padding: 1.2rem 1.5rem; margin: 1.5rem 0; border-radius: 0 var(--radius) var(--radius) 0; }
+        .warning-box::before { content: '⚠️ Nota ao professor'; display: block; font-weight: 700; font-size: 0.85rem; color: #e74c3c; margin-bottom: 0.5rem; text-transform: uppercase; letter-spacing: 1px; }
+        .example-box { background: #f7f4ef; border: 1px solid var(--border); padding: 1.2rem 1.5rem; margin: 1.5rem 0; border-radius: var(--radius); }
+        .example-box::before { content: '📌 Dica'; display: block; font-weight: 700; font-size: 0.85rem; color: var(--accent); margin-bottom: 0.5rem; text-transform: uppercase; letter-spacing: 1px; }
+        .citation-box { background: var(--bg-card); border-left: 4px solid var(--accent); padding: 1.2rem 1.5rem; margin: 1.5rem 0; font-family: var(--font-serif); font-style: italic; border-radius: 0 var(--radius) var(--radius) 0; box-shadow: var(--shadow); }
+        .citation-box .author { font-style: normal; font-size: 0.9rem; color: var(--text-light); margin-top: 0.5rem; display: block; }
+        .prompt-box { background: #1a2332; color: #e8e0d6; padding: 1.2rem 1.5rem; margin: 1.5rem 0; border-radius: var(--radius); font-family: 'Courier New', monospace; font-size: 0.92rem; line-height: 1.6; }
+        .roteiro-badge { display: inline-block; padding: 0.3rem 1rem; border-radius: 20px; font-size: 0.8rem; font-weight: 700; letter-spacing: 1px; margin-bottom: 0.5rem; }
+        .badge-express { background: #27ae60; color: #fff; }
+        .badge-padrao { background: #2980b9; color: #fff; }
+        .badge-intensivo { background: #8e44ad; color: #fff; }
+        .provocations { background: linear-gradient(135deg, #2c3e50, #1a2332); color: #fff; padding: 2rem; margin: 3rem 0 1rem; border-radius: var(--radius); }
+        .provocations h2 { color: var(--accent-light); border-bottom: 1px solid rgba(255,255,255,0.2); font-size: 1.4rem; font-family: var(--font-serif); padding-bottom: 0.5rem; margin-bottom: 1rem; }
+        .provocations ol { padding-left: 1.5rem; }
+        .provocations li { margin-bottom: 0.7rem; opacity: 0.92; }
+        .page-footer { text-align: center; padding: 2rem 1.5rem; font-size: 0.88rem; color: var(--text-light); border-top: 1px solid var(--border); }
+        .btn-back { display: inline-block; background: var(--accent); color: #fff; padding: 0.6rem 1.5rem; border-radius: 6px; text-decoration: none; font-size: 0.9rem; margin-top: 1rem; transition: background 0.2s; }
+        .btn-back:hover { background: var(--accent-light); }
+        @media (max-width: 700px) {
+            .page-header h1 { font-size: 1.6rem; }
+            .content table { font-size: 0.78rem; }
+            .content th, .content td { padding: 0.35rem 0.4rem; }
+        }
+        @media print {
+            .top-nav, .btn-back { display: none; }
+            .page-header { background: #fff; color: #000; border-bottom: 2px solid #000; }
+            .provocations { background: #f5f5f5; color: #000; border: 1px solid #333; }
+            .provocations h2 { color: #333; }
+            body { background: #fff; font-size: 10pt; }
+            .content table { page-break-inside: avoid; }
+        }
+    </style>
+</head>
+<body>
+
+<nav class="top-nav">
+    <a href="index.html" class="site-name">🏛️ Filosofia & IA</a>
+    <a href="index.html">← Voltar ao índice</a>
+</nav>
+
+<header class="page-header">
+    <h1>📋 Roteiros de Oficina</h1>
+    <p class="subtitle">Três roteiros para encontro único: Express, Padrão e Intensivo</p>
+</header>
+
+<nav class="toc">
+    <h2>Sumário</h2>
+    <ol>
+        <li><a href="#rA">Roteiro A — Versão Express (2 horas)</a></li>
+        <li><a href="#rB">Roteiro B — Versão Padrão (3–4 horas)</a></li>
+        <li><a href="#rC">Roteiro C — Versão Intensiva (4–6 horas)</a></li>
+        <li><a href="#provocacoes">Provocações Finais</a></li>
+    </ol>
+</nav>
+
+<main class="content">
+
+    <!-- ======================== -->
+    <!-- ROTEIRO A — EXPRESS      -->
+    <!-- ======================== -->
+    <h2 id="rA"><span class="roteiro-badge badge-express">EXPRESS</span> Roteiro A — Versão Express (2 horas)</h2>
+
+    <div class="highlight-box">
+        <strong>Perfil recomendado:</strong> Turmas mistas (Humanas/Sociais), turmas com pouco tempo disponível, eventos com público variado. Pode ser usado como palestra expandida com participação ativa.
+    </div>
+
+    <h3>Objetivos específicos</h3>
+    <ol>
+        <li>Apresentar o fenômeno da IA generativa e dos LLMs de forma acessível.</li>
+        <li>Provocar reflexão sobre pelo menos dois eixos temáticos (sociopolítico e ético).</li>
+        <li>Estimular posicionamento crítico inicial dos participantes.</li>
+    </ol>
+
+    <h3>Materiais necessários</h3>
+    <ul>
+        <li>Projetor e computador com internet (desejável, não obrigatório)</li>
+        <li>Slides ou pontos-chave projetados (ou quadro/lousa)</li>
+        <li>Papel e caneta para atividade escrita (ou formulário digital)</li>
+    </ul>
+
+    <h3>Tabela de tempo</h3>
+    <table>
+        <thead>
+            <tr><th>Tempo</th><th>Bloco</th><th>Descrição</th><th>Nota ao professor</th></tr>
+        </thead>
+        <tbody>
+            <tr>
+                <td>0:00–0:15<br>(15 min)</td>
+                <td><strong>Abertura provocadora</strong></td>
+                <td>Projetar pergunta: "Quem aqui confiaria num médico que nunca viu um paciente — mas leu todos os livros de medicina do mundo?" Breve sondagem: quem já usou IA? Para quê? Apresentar objetivos da oficina.</td>
+                <td>Não julgue as respostas. O objetivo é mapear a turma e criar engajamento.</td>
+            </tr>
+            <tr>
+                <td>0:15–0:45<br>(30 min)</td>
+                <td><strong>Exposição essencial</strong></td>
+                <td>O que são LLMs (explicação com analogias). Como funcionam (previsão de próxima palavra). Limites: alucinação, ausência de compreensão (Searle em 3 min). Dois exemplos impactantes: um de desinformação, um de alucinação acadêmica.</td>
+                <td>Use linguagem visual. Evite fórmulas. A exposição deve ser dinâmica — intercale com perguntas à turma.</td>
+            </tr>
+            <tr>
+                <td>0:45–1:15<br>(30 min)</td>
+                <td><strong>Atividade: Dois Dilemas</strong></td>
+                <td>Apresentar os Dilemas 02 (Deepfake Democrática) e 05 (Paradoxo do Aprendiz Assistido). Dividir em duplas ou trios. Cada grupo discute um dilema (10 min) e compartilha (20 min).</td>
+                <td>Circule entre os grupos. Anote posições que surgirem para usar no debate.</td>
+            </tr>
+            <tr>
+                <td>1:15–1:50<br>(35 min)</td>
+                <td><strong>Debate aberto</strong></td>
+                <td>A partir das respostas dos grupos, conduzir debate sobre: "Devemos usar IA na universidade? Se sim, como? Se não, por quê?" Incluir a dimensão da desigualdade de acesso.</td>
+                <td>Não busque consenso. Explicite as tensões. Se o debate esfriar, use uma provocação do material.</td>
+            </tr>
+            <tr>
+                <td>1:50–2:00<br>(10 min)</td>
+                <td><strong>Encerramento</strong></td>
+                <td>"Ticket de saída": cada pessoa escreve (a) uma coisa que aprendeu, (b) uma pergunta que ficou. Indicar materiais para aprofundamento (site da oficina). Projetar 2 "Provocações Finais" para levar para casa.</td>
+                <td>Recolha os tickets — são material de diagnóstico valioso.</td>
+            </tr>
+        </tbody>
+    </table>
+
+    <!-- ======================== -->
+    <!-- ROTEIRO B — PADRÃO       -->
+    <!-- ======================== -->
+    <h2 id="rB"><span class="roteiro-badge badge-padrao">PADRÃO</span> Roteiro B — Versão Padrão (3–4 horas)</h2>
+
+    <div class="highlight-box">
+        <strong>Perfil recomendado:</strong> Turmas de Filosofia (1º ao 4º ano) com engajamento médio. Este é o roteiro de referência, expandido integralmente no arquivo <a href="oficina.html" style="color: var(--accent);">oficina.html</a>.
+    </div>
+
+    <h3>Objetivos específicos</h3>
+    <ol>
+        <li>Compreender o funcionamento básico de LLMs e suas implicações filosóficas.</li>
+        <li>Analisar criticamente os quatro eixos temáticos com profundidade crescente.</li>
+        <li>Desenvolver posicionamento ético fundamentado sobre uso de IA na academia.</li>
+        <li>Conhecer boas práticas de uso e uma biblioteca de prompts comentados.</li>
+    </ol>
+
+    <h3>Materiais necessários</h3>
+    <ul>
+        <li>Projetor, computador com internet</li>
+        <li>Cópias impressas dos casos hipotéticos (de <a href="dilemas.html">dilemas.html</a>) — ou acesso digital</li>
+        <li>Post-its ou folhas para atividades</li>
+        <li>Quadro/lousa para sistematização</li>
+    </ul>
+
+    <h3>Tabela de tempo</h3>
+    <table>
+        <thead>
+            <tr><th>Tempo</th><th>Bloco</th><th>Descrição</th><th>Nota ao professor</th></tr>
+        </thead>
+        <tbody>
+            <tr>
+                <td>0:00–0:20<br>(20 min)</td>
+                <td><strong>Abertura + Diagnóstico</strong></td>
+                <td>Pergunta provocadora ou jogo de adivinhação (texto humano vs. IA). Sondagem rápida: uso, percepções, receios. Apresentação dos objetivos e roteiro do encontro.</td>
+                <td>Use Mentimeter ou similar para sondagem anônima, se disponível. Caso contrário, mão levantada funciona.</td>
+            </tr>
+            <tr>
+                <td>0:20–0:55<br>(35 min)</td>
+                <td><strong>Módulo 1 — O que é IA?</strong></td>
+                <td>Exposição: história breve, o que são LLMs, como funcionam (analogias). Diferença entre inteligência simulada e genuína. Introdução a Searle (Quarto Chinês) e Chalmers (problema difícil). Demonstração ao vivo (se possível).</td>
+                <td>Intercale a exposição com perguntas. Use a analogia da biblioteca (ver analise.html). Demonstração ao vivo gera muito engajamento.</td>
+            </tr>
+            <tr>
+                <td>0:55–1:30<br>(35 min)</td>
+                <td><strong>Módulo 2 — Epistemologia em crise?</strong></td>
+                <td>Alucinação e suas consequências. Atividade prática: projetar output hipotético de IA sobre tema filosófico com erros sutis inseridos; pedir que identifiquem. Discussão: confiança, verificação, fontes.</td>
+                <td>Prepare o output com erros de antemão. Inclua pelo menos 1 referência inexistente e 1 distorção conceitual.</td>
+            </tr>
+            <tr>
+                <td>1:30–1:45<br>(15 min)</td>
+                <td><strong>☕ Intervalo</strong></td>
+                <td>Pausa. Deixe uma "provocação no quadro" para o intervalo.</td>
+                <td>Use o intervalo para ajustar o ritmo se necessário.</td>
+            </tr>
+            <tr>
+                <td>1:45–2:25<br>(40 min)</td>
+                <td><strong>Módulo 3 — Ética e autoria</strong></td>
+                <td>Exposição breve sobre plágio, autoria e integridade. Atividade: análise do Caso 1 (Marina) e Caso 2 (Professor Ricardo) em grupos de 4-5. Cada grupo apresenta conclusões (2 min/grupo).</td>
+                <td>Distribua os casos impressos ou projetados. Circule entre os grupos. Anote convergências e divergências para a plenária.</td>
+            </tr>
+            <tr>
+                <td>2:25–3:00<br>(35 min)</td>
+                <td><strong>Módulo 4 — IA, poder e sociedade</strong></td>
+                <td>Exposição: desinformação, vieses, concentração de poder. Caso 3 (Algoritmo Eleitoral) como estudo de caso. [Placeholder: inserir caso atual de notícia recente]. Debate guiado.</td>
+                <td>Se possível, traga uma notícia da semana sobre IA e desinformação. Isso aumenta a relevância percebida.</td>
+            </tr>
+            <tr>
+                <td>3:00–3:30<br>(30 min)</td>
+                <td><strong>Módulo 5 — Uso produtivo e ético</strong></td>
+                <td>Boas práticas. Apresentar a biblioteca de prompts (selecionar 5-6 exemplos). Construção coletiva: "3 regras de ouro para uso de IA na filosofia". Indicação dos materiais completos (site da oficina).</td>
+                <td>A construção coletiva das "regras de ouro" é o momento de síntese. Registre no quadro.</td>
+            </tr>
+            <tr>
+                <td>3:30–3:50<br>(20 min)</td>
+                <td><strong>Encerramento</strong></td>
+                <td>Síntese coletiva: o que levamos desta oficina? Ticket de saída. Provocações Finais (projetar 3-4 para reflexão posterior). Agradecimentos.</td>
+                <td>Não tente resolver tudo. Deixe perguntas abertas — esse é o espírito da filosofia.</td>
+            </tr>
+        </tbody>
+    </table>
+
+    <!-- ======================== -->
+    <!-- ROTEIRO C — INTENSIVO    -->
+    <!-- ======================== -->
+    <h2 id="rC"><span class="roteiro-badge badge-intensivo">INTENSIVO</span> Roteiro C — Versão Intensiva (4–6 horas / dia inteiro)</h2>
+
+    <div class="highlight-box">
+        <strong>Perfil recomendado:</strong> Turmas avançadas de Filosofia (3º–4º ano), eventos acadêmicos (semana de filosofia, jornada de pesquisa), grupos de estudo com engajamento alto. Inclui todas as seções da oficina completa mais uma atividade de produção coletiva.
+    </div>
+
+    <h3>Objetivos específicos</h3>
+    <ol>
+        <li>Todos os objetivos do Roteiro B, mais:</li>
+        <li>Aprofundar o debate de filosofia da mente com leitura e análise de trecho de texto primário (Searle).</li>
+        <li>Conduzir debate estruturado com papéis definidos.</li>
+        <li>Produzir coletivamente um "manifesto filosófico sobre IA".</li>
+    </ol>
+
+    <h3>Materiais necessários</h3>
+    <ul>
+        <li>Todos do Roteiro B, mais:</li>
+        <li>Cópias do trecho de "Minds, Brains, and Programs" (Searle, 1980) — seções I-III (aprox. 4 páginas)</li>
+        <li>Cartolinas ou flipchart para produção do manifesto</li>
+        <li>Canetões coloridos</li>
+    </ul>
+
+    <h3>Tabela de tempo</h3>
+    <table>
+        <thead>
+            <tr><th>Tempo</th><th>Bloco</th><th>Descrição</th><th>Nota ao professor</th></tr>
+        </thead>
+        <tbody>
+            <tr>
+                <td>0:00–0:25<br>(25 min)</td>
+                <td><strong>Abertura expandida</strong></td>
+                <td>Jogo de adivinhação + sondagem detalhada (formulário com 5-7 perguntas). Apresentação completa dos objetivos, roteiro e "contrato de participação" (escuta ativa, respeito, coragem de discordar).</td>
+                <td>O "contrato de participação" ajuda a criar ambiente seguro para debates tensos.</td>
+            </tr>
+            <tr>
+                <td>0:25–1:10<br>(45 min)</td>
+                <td><strong>Módulo 1 expandido — IA e Filosofia da Mente</strong></td>
+                <td>Exposição + leitura coletiva de trecho de Searle (15 min de leitura silenciosa + 30 min de discussão dirigida). Perguntas: O argumento convence? Quais são suas premissas? Podem ser refutadas?</td>
+                <td>Guie a leitura com 3-4 perguntas de orientação escritas no quadro. Turmas que nunca leram Searle precisarão de mais orientação.</td>
+            </tr>
+            <tr>
+                <td>1:10–1:50<br>(40 min)</td>
+                <td><strong>Módulo 2 — Epistemologia em crise</strong></td>
+                <td>Mesma estrutura do Roteiro B, com adição: análise de um caso real de alucinação documentado (ex: caso dos advogados nos EUA que citaram casos jurídicos fabricados pelo ChatGPT, 2023).</td>
+                <td>O caso real (Mata v. Avianca, 2023) é verificável e impactante.</td>
+            </tr>
+            <tr>
+                <td>1:50–2:10<br>(20 min)</td>
+                <td><strong>☕ Intervalo 1</strong></td>
+                <td>Pausa.</td>
+                <td>—</td>
+            </tr>
+            <tr>
+                <td>2:10–2:55<br>(45 min)</td>
+                <td><strong>Módulo 3 — Ética, autoria e integridade</strong></td>
+                <td>Exposição + análise dos Casos 1, 2 e 6 (Autoria Dissolvida) em grupos. Atividade: cada grupo redige 3 princípios éticos para uso de IA na academia.</td>
+                <td>Os princípios serão usados no manifesto final.</td>
+            </tr>
+            <tr>
+                <td>2:55–3:40<br>(45 min)</td>
+                <td><strong>Módulo 4 — IA, poder e sociedade</strong></td>
+                <td>Exposição expandida. Caso 3 (Algoritmo Eleitoral) + [caso atual]. Debate estruturado: dividir turma em 3 grupos com papéis: (a) defende regulação rígida; (b) defende autorregulação do mercado; (c) defende educação e letramento. Cada grupo tem 10 min para preparar, 5 min para apresentar, 15 min de debate cruzado.</td>
+                <td>Atribua os papéis por sorteio — argumentar por uma posição que não é a sua é exercício filosófico valioso.</td>
+            </tr>
+            <tr>
+                <td>3:40–4:00<br>(20 min)</td>
+                <td><strong>☕ Intervalo 2</strong></td>
+                <td>Pausa.</td>
+                <td>—</td>
+            </tr>
+            <tr>
+                <td>4:00–4:30<br>(30 min)</td>
+                <td><strong>Módulo 5 — Uso produtivo</strong></td>
+                <td>Biblioteca de prompts (10 exemplos demonstrados). Exercício prático: em duplas, criar um prompt para uma tarefa filosófica real e avaliar o resultado.</td>
+                <td>Se não houver internet para todos, demonstre no projetor e peça que os prompts sejam criados em papel.</td>
+            </tr>
+            <tr>
+                <td>4:30–5:30<br>(60 min)</td>
+                <td><strong>Produção coletiva: O Manifesto</strong></td>
+                <td>A turma redige coletivamente um "Manifesto Filosófico sobre IA" em 5-10 pontos. Estrutura: (a) brainstorm de temas (10 min); (b) seleção e formulação em grupos (30 min); (c) plenária de consolidação (20 min). O manifesto é registrado em cartolina/flipchart e fotografado.</td>
+                <td>Não busque unanimidade — registre dissensos como notas de rodapé. Um manifesto com tensões internas é mais filosófico que um consenso forçado.</td>
+            </tr>
+            <tr>
+                <td>5:30–6:00<br>(30 min)</td>
+                <td><strong>Encerramento</strong></td>
+                <td>Leitura coletiva do manifesto. Reflexão: "O que mudou no que vocês pensam sobre IA?" Sondagem final (comparar com inicial). Provocações Finais. Agradecimentos e indicação de materiais.</td>
+                <td>Se possível, envie o manifesto digitalizado à turma depois. Ele é um documento de processo que tem valor formativo próprio.</td>
+            </tr>
+        </tbody>
+    </table>
+
+    <div class="warning-box">
+        <strong>Flexibilidade é fundamental.</strong> Nenhum roteiro sobrevive intacto ao contato com uma turma real. Esteja preparado para cortar um módulo se o debate estiver rico, para expandir uma atividade se o engajamento for alto, e para improvisar se algo não funcionar. Os roteiros são mapas, não trilhos.
+    </div>
+
+    <!-- PROVOCAÇÕES -->
+    <div class="provocations" id="provocacoes">
+        <h2>Provocações Finais</h2>
+        <ol>
+            <li><strong>Uma oficina sobre IA que dura 2 horas pode ser mais honesta do que uma que dura 6</strong> — porque não finge esgotar o assunto. Mas uma oficina que dura 6 horas pode transformar mais profundamente — porque permite o tempo lento do pensamento. Qual é o valor pedagógico do tempo?</li>
+            <li><strong>Se o professor usar IA para preparar esta oficina</strong>, ele deve declará-lo à turma? E se usar para preparar <em>qualquer</em> aula? Onde está a coerência entre discurso e prática?</li>
+            <li><strong>O manifesto coletivo produzido pela turma</strong> pode ser menos "polido" que um texto gerado por IA sobre o mesmo tema. Mas é infinitamente mais valioso — ou estamos apenas nos iludindo com romantismo pedagógico?</li>
+        </ol>
+    </div>
+
+</main>
+
+<footer class="page-footer">
+    <a href="index.html" class="btn-back">← Voltar ao índice</a>
+    <p>Filosofia & Inteligência Artificial — Oficina Universitária · 2025</p>
+</footer>
+
+</body>
+</html>

@@ -1,0 +1,721 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>A Oficina Completa — Filosofia & IA</title>
+    <style>
+        :root {
+            --primary: #1a2332; --secondary: #2c3e50; --accent: #c0604d; --accent-light: #d4816f;
+            --bg: #f5f2ed; --bg-card: #ffffff; --text: #1a2332; --text-light: #5a6a7a;
+            --border: #d6cfc7; --shadow: 0 4px 20px rgba(26,35,50,0.08); --radius: 12px;
+            --font-serif: 'Georgia','Times New Roman',serif; --font-sans: 'Segoe UI','Helvetica Neue',Arial,sans-serif;
+        }
+        *{margin:0;padding:0;box-sizing:border-box}
+        body{font-family:var(--font-sans);background:var(--bg);color:var(--text);line-height:1.8}
+        .top-nav{background:var(--primary);padding:.9rem 1.5rem;display:flex;justify-content:space-between;align-items:center;position:sticky;top:0;z-index:100}
+        .top-nav a{color:#fff;text-decoration:none;font-size:.9rem;opacity:.85}.top-nav a:hover{opacity:1}
+        .top-nav .site-name{font-family:var(--font-serif);font-weight:700;font-size:1rem;opacity:1}
+        .page-header{background:linear-gradient(135deg,var(--primary),var(--secondary));color:#fff;padding:3rem 1.5rem 2.5rem;text-align:center}
+        .page-header h1{font-family:var(--font-serif);font-size:2.2rem;max-width:800px;margin:0 auto .5rem}
+        .page-header .subtitle{font-size:1.05rem;opacity:.8;max-width:650px;margin:0 auto}
+        .toc{max-width:900px;margin:2rem auto;padding:1.5rem 2rem;background:var(--bg-card);border:1px solid var(--border);border-radius:var(--radius);box-shadow:var(--shadow)}
+        .toc h2{font-family:var(--font-serif);font-size:1.2rem;margin-bottom:.8rem;color:var(--accent)}
+        .toc ol{padding-left:1.5rem}.toc li{margin-bottom:.3rem}
+        .toc a{color:var(--primary);text-decoration:none;border-bottom:1px dotted var(--border)}.toc a:hover{color:var(--accent)}
+        .content{max-width:900px;margin:0 auto 3rem;padding:0 1.5rem}
+        .content h2{font-family:var(--font-serif);font-size:1.65rem;margin:2.5rem 0 1rem;padding-bottom:.5rem;border-bottom:2px solid var(--accent);color:var(--primary)}
+        .content h3{font-family:var(--font-serif);font-size:1.25rem;margin:1.8rem 0 .7rem;color:var(--secondary)}
+        .content h4{font-size:1.05rem;margin:1.2rem 0 .5rem;color:var(--accent);font-weight:700}
+        .content p{margin-bottom:1rem;text-align:justify}
+        .content ul,.content ol{margin-bottom:1rem;padding-left:1.8rem}.content li{margin-bottom:.4rem}
+        .content table{width:100%;border-collapse:collapse;margin:1.5rem 0;font-size:.9rem}
+        .content th,.content td{padding:.6rem .8rem;border:1px solid var(--border);text-align:left;vertical-align:top}
+        .content th{background:var(--primary);color:#fff;font-weight:600;font-size:.85rem}
+        .content tr:nth-child(even){background:#f9f7f4}
+        .highlight-box{background:#eaf0f7;border-left:4px solid var(--secondary);padding:1.2rem 1.5rem;margin:1.5rem 0;border-radius:0 var(--radius) var(--radius) 0}
+        .highlight-box strong{color:var(--primary)}
+        .citation-box{background:var(--bg-card);border-left:4px solid var(--accent);padding:1.2rem 1.5rem;margin:1.5rem 0;font-family:var(--font-serif);font-style:italic;border-radius:0 var(--radius) var(--radius) 0;box-shadow:var(--shadow)}
+        .citation-box .author{font-style:normal;font-size:.9rem;color:var(--text-light);margin-top:.5rem;display:block}
+        .example-box{background:#f7f4ef;border:1px solid var(--border);padding:1.2rem 1.5rem;margin:1.5rem 0;border-radius:var(--radius)}
+        .example-box::before{content:'📌 Exemplo';display:block;font-weight:700;font-size:.85rem;color:var(--accent);margin-bottom:.5rem;text-transform:uppercase;letter-spacing:1px}
+        .warning-box{background:#fef3f0;border-left:4px solid #e74c3c;padding:1.2rem 1.5rem;margin:1.5rem 0;border-radius:0 var(--radius) var(--radius) 0}
+        .warning-box::before{content:'⚠️ Atenção';display:block;font-weight:700;font-size:.85rem;color:#e74c3c;margin-bottom:.5rem;text-transform:uppercase;letter-spacing:1px}
+        .prompt-box{background:#1a2332;color:#e8e0d6;padding:1.2rem 1.5rem;margin:1.5rem 0;border-radius:var(--radius);font-family:'Courier New',monospace;font-size:.92rem;line-height:1.6;position:relative}
+        .prompt-box .prompt-title{color:var(--accent-light);font-family:var(--font-sans);font-weight:700;font-size:.85rem;text-transform:uppercase;letter-spacing:1px;margin-bottom:.5rem;display:block}
+        .prompt-meta{background:#f7f4ef;border:1px solid var(--border);border-top:none;padding:.8rem 1.2rem;border-radius:0 0 var(--radius) var(--radius);margin-top:-1.5rem;margin-bottom:1.5rem;font-size:.88rem}
+        .prompt-meta strong{color:var(--accent)}
+        .activity-box{background:#e8f5e9;border-left:4px solid #27ae60;padding:1.2rem 1.5rem;margin:1.5rem 0;border-radius:0 var(--radius) var(--radius) 0}
+        .activity-box::before{content:'🎯 Atividade';display:block;font-weight:700;font-size:.85rem;color:#27ae60;margin-bottom:.5rem;text-transform:uppercase;letter-spacing:1px}
+        .provocations{background:linear-gradient(135deg,#2c3e50,#1a2332);color:#fff;padding:2rem;margin:3rem 0 1rem;border-radius:var(--radius)}
+        .provocations h2{color:var(--accent-light);border-bottom:1px solid rgba(255,255,255,.2);font-size:1.4rem;font-family:var(--font-serif);padding-bottom:.5rem;margin-bottom:1rem}
+        .provocations ol{padding-left:1.5rem}.provocations li{margin-bottom:.7rem;opacity:.92}
+        .page-footer{text-align:center;padding:2rem 1.5rem;font-size:.88rem;color:var(--text-light);border-top:1px solid var(--border)}
+        .btn-back{display:inline-block;background:var(--accent);color:#fff;padding:.6rem 1.5rem;border-radius:6px;text-decoration:none;font-size:.9rem;margin-top:1rem;transition:background .2s}.btn-back:hover{background:var(--accent-light)}
+        .module-tag{display:inline-block;padding:.25rem .8rem;border-radius:15px;font-size:.75rem;font-weight:700;letter-spacing:1px;margin-bottom:.3rem;color:#fff}
+        .tag-m1{background:#2980b9}.tag-m2{background:#8e44ad}.tag-m3{background:#c0392b}.tag-m4{background:#d35400}.tag-m5{background:#27ae60}
+        @media(max-width:700px){.page-header h1{font-size:1.6rem}.content table{font-size:.78rem}.content th,.content td{padding:.35rem .4rem}}
+        @media print{.top-nav,.btn-back{display:none}.page-header{background:#fff;color:#000;border-bottom:2px solid #000}.provocations{background:#f5f5f5;color:#000;border:1px solid #333}.provocations h2{color:#333}body{background:#fff;font-size:10pt}.content{max-width:100%}.prompt-box{background:#f0f0f0;color:#000;border:1px solid #333}}
+    </style>
+</head>
+<body>
+
+<nav class="top-nav">
+    <a href="index.html" class="site-name">🏛️ Filosofia & IA</a>
+    <a href="index.html">← Voltar ao índice</a>
+</nav>
+
+<header class="page-header">
+    <h1>🛠️ A Oficina Completa</h1>
+    <p class="subtitle">Conteúdo integral para oficina de 3–4 horas: cinco módulos, atividades práticas e biblioteca de prompts</p>
+</header>
+
+<nav class="toc">
+    <h2>Sumário</h2>
+    <ol>
+        <li><a href="#abertura">Abertura — Provocação, objetivos e sondagem</a></li>
+        <li><a href="#m1">Módulo 1 — O que é IA? O que são LLMs?</a></li>
+        <li><a href="#m2">Módulo 2 — Epistemologia em crise?</a></li>
+        <li><a href="#m3">Módulo 3 — Ética, autoria e integridade acadêmica</a></li>
+        <li><a href="#m4">Módulo 4 — IA, poder e sociedade</a></li>
+        <li><a href="#m5">Módulo 5 — Como usar IA de forma produtiva e ética</a></li>
+        <li><a href="#prompts">Biblioteca de Prompts Filosóficos</a></li>
+        <li><a href="#encerramento">Encerramento — Síntese e Provocações Finais</a></li>
+    </ol>
+</nav>
+
+<main class="content">
+
+<!-- ============================================================ -->
+<!--  ABERTURA                                                      -->
+<!-- ============================================================ -->
+<h2 id="abertura">Abertura — Provocação, Objetivos e Sondagem</h2>
+<p><span class="module-tag tag-m1">⏱ 20 MINUTOS</span></p>
+
+<h3>Provocação inicial</h3>
+<p>Projete a seguinte imagem mental (ou use um slide):</p>
+
+<div class="citation-box">
+    "Imagine que você encontra na prateleira de uma biblioteca um livro extraordinário. Ele responde a qualquer pergunta que você faça — sobre Kant, sobre física quântica, sobre a receita do bolo da sua avó. As respostas são sempre fluentes, bem estruturadas e frequentemente brilhantes. Mas o livro não foi escrito por ninguém. Ele não foi pensado. Ele foi <em>calculado</em>. Você confiaria nele?"
+    <span class="author">— Provocação de abertura da oficina</span>
+</div>
+
+<p>Deixe a pergunta no ar por 15-20 segundos de silêncio. Depois, pergunte à turma:</p>
+<ul>
+    <li>"Quem aqui já usou o ChatGPT ou outra IA generativa para alguma tarefa acadêmica?" (mão levantada ou resposta anônima)</li>
+    <li>"E quem sabe explicar, mesmo superficialmente, <em>como</em> ele funciona?" (em geral, muito menos mãos)</li>
+</ul>
+
+<div class="highlight-box">
+    <strong>Ponto pedagógico:</strong> A discrepância entre uso e compreensão é, em si, a primeira lição filosófica da oficina. Usamos cotidianamente algo que não compreendemos — e essa condição levanta questões epistemológicas, éticas e políticas profundas.
+</div>
+
+<h3>Apresentação dos objetivos</h3>
+<p>Projete ou leia os objetivos da oficina:</p>
+<ol>
+    <li>Entender o que são LLMs e como funcionam (sem precisar virar engenheiro).</li>
+    <li>Pensar filosoficamente sobre o que está em jogo — compreensão, verdade, autoria, poder.</li>
+    <li>Discutir casos concretos e dilemas reais.</li>
+    <li>Sair com ferramentas práticas para uso consciente e ético.</li>
+</ol>
+<p>Enfatize: <em>"Não estamos aqui para dizer se vocês devem ou não usar IA. Estamos aqui para pensar sobre o que significa usá-la — e o que significa não pensar sobre isso."</em></p>
+
+<h3>Sondagem rápida</h3>
+<p>Se houver ferramenta digital (Mentimeter, Google Forms), aplique 3-4 perguntas:</p>
+<ol>
+    <li>Com que frequência você usa IA para atividades acadêmicas? (Nunca / Raramente / Às vezes / Frequentemente / Sempre)</li>
+    <li>Quanto você confia nas respostas do ChatGPT? (1 = nada — 5 = totalmente)</li>
+    <li>Usar IA para escrever um trabalho acadêmico é: (a) plágio; (b) ferramenta legítima; (c) depende de como; (d) não sei.</li>
+    <li>Você sabe explicar como o ChatGPT funciona? (Sim / Parcialmente / Não)</li>
+</ol>
+<p>Mostre os resultados e comente brevemente. Guarde para comparar com o final da oficina.</p>
+
+
+<!-- ============================================================ -->
+<!--  MÓDULO 1                                                      -->
+<!-- ============================================================ -->
+<h2 id="m1"><span class="module-tag tag-m1">MÓDULO 1</span> O que é IA? O que são LLMs?</h2>
+<p><span class="module-tag tag-m1">⏱ 35 MINUTOS</span></p>
+
+<h3>1.1 Uma brevíssima história</h3>
+<p>A inteligência artificial como campo de pesquisa nasceu formalmente em 1956, na conferência de Dartmouth. Desde então, oscilou entre promessas grandiosas e frustrações amargas (os "invernos da IA"). O que mudou radicalmente nos últimos anos foi a convergência de três fatores: <strong>dados massivos</strong> (a internet como corpus de treinamento), <strong>poder computacional</strong> (GPUs e infraestrutura de nuvem) e <strong>arquiteturas eficientes</strong> (a arquitetura Transformer, de 2017).</p>
+
+<p>Marcos importantes para contextualizar:</p>
+<ul>
+    <li><strong>1950</strong> — Turing publica "Computing Machinery and Intelligence".</li>
+    <li><strong>1966</strong> — ELIZA, de Weizenbaum: o primeiro chatbot. Simulava um terapeuta reformulando frases.</li>
+    <li><strong>1980</strong> — Searle publica "Minds, Brains, and Programs" (Quarto Chinês).</li>
+    <li><strong>1997</strong> — Deep Blue (IBM) vence Kasparov no xadrez.</li>
+    <li><strong>2017</strong> — "Attention Is All You Need": nasce a arquitetura Transformer.</li>
+    <li><strong>2020</strong> — GPT-3 (175 bilhões de parâmetros) demonstra capacidades inesperadas.</li>
+    <li><strong>2022</strong> — ChatGPT (baseado no GPT-3.5) é lançado ao público. 100 milhões de usuários em 2 meses.</li>
+    <li><strong>2023-2025</strong> — GPT-4, Claude 3, Gemini, DeepSeek, modelos multimodais, agentes de IA.</li>
+</ul>
+
+<h3>1.2 O que é um LLM? Explicação sem jargão</h3>
+<p>Um Large Language Model é um programa treinado em quantidades imensas de texto para fazer uma coisa fundamental: <strong>prever qual é a próxima palavra mais provável em uma sequência</strong>.</p>
+
+<p>Pense assim: se eu digo "O gato sentou no...", seu cérebro imediatamente pensa em palavras como "tapete", "sofá", "chão". Um LLM faz algo parecido — mas com uma escala e uma complexidade incomparáveis, considerando o contexto de milhares de palavras simultaneamente.</p>
+
+<div class="highlight-box">
+    <strong>Três analogias para a turma (escolha a mais adequada):</strong><br><br>
+    <strong>Analogia 1 — O papagaio erudito:</strong> Imagine um papagaio que ouviu todas as conversas da humanidade. Ele repete frases extraordinariamente bem — mas entende o que diz? (Inspirada em Bender & Gebru, "Stochastic Parrots", 2021.)<br><br>
+    <strong>Analogia 2 — A biblioteca sem bibliotecário:</strong> Um LLM é como uma biblioteca infinita que reorganiza seus livros a cada pergunta para parecer que tem a resposta certa — mas não existe ninguém lá dentro que <em>saiba</em> o que os livros significam.<br><br>
+    <strong>Analogia 3 — O estudante que só leu:</strong> Imagine uma pessoa que aprendeu tudo por leitura, sem jamais sair de um quarto. Ela pode falar sobre amor, dor, montanhas, revolução — mas apenas a partir de textos <em>sobre</em> essas coisas. Ela tem conhecimento? Tem compreensão?
+</div>
+
+<h3>1.3 Compreensão ou simulação? O debate central</h3>
+<p>Esta é a questão filosófica nuclear: quando um LLM produz uma resposta coerente e informativa, ele <em>compreende</em> o que está dizendo — ou apenas <em>simula</em> compreensão?</p>
+
+<h4>John Searle e o Quarto Chinês</h4>
+<p>Em 1980, o filósofo americano John Searle propôs o seguinte experimento mental: imagine uma pessoa trancada em um quarto, recebendo perguntas em chinês escritas em cartões. Ela não fala chinês, mas possui um manual gigantesco com regras: "se receber esses símbolos, devolva aqueles símbolos". Vista de fora, a sala parece entender chinês. Mas a pessoa dentro <em>não compreende uma palavra</em>.</p>
+
+<p>A conclusão de Searle: <strong>sintaxe (manipulação de símbolos segundo regras) não produz semântica (compreensão de significados)</strong>. E se isso vale para a pessoa no quarto, vale para qualquer computador — incluindo os LLMs mais sofisticados.</p>
+
+<h4>Daniel Dennett: a postura intencional</h4>
+<p>Dennett questiona a dicotomia de Searle. Para ele, não existe uma "compreensão genuína" como essência oculta além do comportamento. Se atribuir intencionalidade a um sistema (a "postura intencional") é preditivamente útil — se nos ajuda a prever e explicar seu comportamento —, então a atribuição é, em certo sentido funcional, válida. Dennett não diz que o ChatGPT <em>é</em> consciente; diz que a pergunta "ele realmente entende?" pode estar mal formulada.</p>
+
+<h4>David Chalmers: o problema difícil permanece</h4>
+<p>Chalmers introduz uma terceira perspectiva: mesmo que resolvêssemos todas as questões funcionais sobre o processamento de linguagem nos LLMs (os "problemas fáceis"), restaria a pergunta mais profunda: há <em>experiência subjetiva</em> ali dentro? Há "algo que é como" ser um ChatGPT respondendo uma pergunta? Essa é a versão IA do "problema difícil da consciência", e Chalmers argumenta que ela permanece genuinamente aberta.</p>
+
+<div class="activity-box">
+    <strong>Atividade rápida (5 min):</strong> Pergunte à turma — "Vocês acham que o ChatGPT entende o que diz? Levante a mão quem acha que sim; quem acha que não; quem não sabe." Conte os votos e anote. Retorne a essa pergunta no final da oficina para ver se as proporções mudaram.
+</div>
+
+<h3>1.4 Demonstração ao vivo (se houver internet)</h3>
+<p>Faça uma pergunta ao ChatGPT em tempo real, sobre um tema filosófico que a turma conheça. Sugestões:</p>
+<ul>
+    <li>"Explique o imperativo categórico de Kant em três parágrafos."</li>
+    <li>"Quais são as principais objeções ao argumento do Quarto Chinês de Searle?"</li>
+    <li>"Compare as noções de liberdade em Sartre e em Espinosa."</li>
+</ul>
+<p>Projete a resposta e peça que a turma avalie: O que está certo? O que está simplificado? O que pode estar errado? Isso é "compreensão"?</p>
+
+
+<!-- ============================================================ -->
+<!--  MÓDULO 2                                                      -->
+<!-- ============================================================ -->
+<h2 id="m2"><span class="module-tag tag-m2">MÓDULO 2</span> Epistemologia em Crise?</h2>
+<p><span class="module-tag tag-m2">⏱ 35 MINUTOS</span></p>
+
+<h3>2.1 O fenômeno da alucinação</h3>
+<p>LLMs produzem frequentemente informações factualmente falsas com a mesma fluência e confiança com que apresentam informações verdadeiras. O termo técnico é <em>hallucination</em> — mas cuidado com a metáfora: máquinas não alucinam no sentido fenomenológico. O que ocorre é que o modelo gera sequências estatisticamente prováveis de tokens sem qualquer mecanismo interno de verificação factual.</p>
+
+<p>Tipos de alucinação mais comuns:</p>
+<ul>
+    <li><strong>Referências bibliográficas fabricadas:</strong> O LLM inventa títulos de artigos, combinando nomes de autores reais com revistas existentes e datas plausíveis.</li>
+    <li><strong>Dados estatísticos inventados:</strong> Números precisos que parecem confiáveis, mas não correspondem a nenhuma pesquisa real.</li>
+    <li><strong>Distorções conceituais sutis:</strong> Explicações que são 90% corretas, mas contêm um erro sutil que altera significativamente o sentido — a forma mais perigosa.</li>
+    <li><strong>Anacronismos e atribuições falsas:</strong> Atribuir a um autor ideias que ele nunca defendeu, ou combinar posições de autores diferentes.</li>
+</ul>
+
+<div class="example-box">
+    <strong>Caso real:</strong> Em maio de 2023, dois advogados nos Estados Unidos (caso <em>Mata v. Avianca</em>) apresentaram em tribunal um documento com citações jurídicas geradas pelo ChatGPT. Seis dos casos citados simplesmente não existiam. Os advogados foram sancionados pelo juiz. O caso tornou-se referência global sobre os riscos da alucinação em contextos profissionais.
+</div>
+
+<h3>2.2 Por que isso é um problema filosófico?</h3>
+<p>A alucinação não é um "bug" que será corrigido na próxima versão. Ela é uma consequência estrutural do modo como LLMs funcionam: eles geram texto estatisticamente plausível, não texto verdadeiro. A verdade não é um parâmetro do modelo — a plausibilidade linguística é.</p>
+
+<p>Isso levanta questões epistemológicas fundamentais:</p>
+<ol>
+    <li><strong>Justificação:</strong> Se aceito a afirmação de um LLM sem verificação, tenho uma <em>crença sem justificação adequada</em>. Na epistemologia clássica, isso é doxa — opinião —, não conhecimento.</li>
+    <li><strong>Calibração:</strong> Uma boa fonte epistêmica sinaliza incerteza quando não tem certeza. LLMs não fazem isso: apresentam afirmações verdadeiras e falsas com o mesmo tom de confiança.</li>
+    <li><strong>Testemunho:</strong> Podemos confiar no "testemunho" de algo que não é um agente epistêmico — que não tem experiência, não pode ser responsabilizado e não opera sob normas de sinceridade?</li>
+</ol>
+
+<div class="citation-box">
+    "A confiança epistêmica pressupõe um agente que pode ser sincero ou insincero, que tem algo a ganhar ou perder com a verdade. Um LLM não tem nenhuma dessas propriedades — e é precisamente por isso que não deveria ser tratado como fonte testemunhal."
+    <span class="author">— Observação dos autores, em diálogo com a epistemologia do testemunho de C.A.J. Coady</span>
+</div>
+
+<h3>2.3 Atividade prática: Caça ao erro</h3>
+
+<div class="activity-box">
+    <strong>Duração: 15 minutos</strong><br><br>
+    Projete o seguinte texto (apresente-o como "output de IA sobre o argumento ontológico de Anselmo"):
+    <br><br>
+    <em>"O argumento ontológico de Santo Anselmo de Cantuária, formulado no Proslogion (1078), sustenta que Deus, definido como 'o ser do qual nada maior pode ser pensado', deve existir necessariamente na realidade, pois existir na realidade é maior que existir apenas no entendimento. A principal objeção foi apresentada por <strong>São Tomás de Aquino na Suma Contra os Gentios (1259)</strong>, que argumentou que a existência não é um predicado real — ou seja, dizer que algo existe não acrescenta nada ao conceito desse algo. Séculos depois, <strong>Kant retomou a objeção de Aquino</strong> na Crítica da Razão Pura (1781), reformulando-a nos termos da lógica transcendental. O debate foi reavivado no século XX por <strong>Alvin Plantinga, que propôs uma versão modal do argumento em 1974, aceita amplamente pela comunidade filosófica como conclusiva</strong>."</em>
+    <br><br>
+    <strong>Tarefa para a turma:</strong> Identifique os erros neste trecho. (Respostas: 1. A objeção sobre a existência não ser predicado é de Kant, não de Aquino — embora Aquino tenha objetado por outros motivos. 2. Kant não "retomou a objeção de Aquino" nesse sentido direto. 3. A versão de Plantinga não é "aceita amplamente como conclusiva" — é controversa. O texto mistura verdades parciais com distorções sutis.)
+</div>
+
+<p>Após a atividade, discuta:</p>
+<ul>
+    <li>Quantos erros a turma identificou?</li>
+    <li>Os erros eram óbvios ou sutis?</li>
+    <li>Um estudante de 1º ano teria conseguido identificá-los?</li>
+    <li>O que isso nos diz sobre usar IA como fonte de estudo?</li>
+</ul>
+
+
+<!-- ============================================================ -->
+<!--  MÓDULO 3                                                      -->
+<!-- ============================================================ -->
+<h2 id="m3"><span class="module-tag tag-m3">MÓDULO 3</span> Ética, Autoria e Integridade Acadêmica</h2>
+<p><span class="module-tag tag-m3">⏱ 40 MINUTOS</span></p>
+
+<h3>3.1 O espectro do uso de IA na escrita acadêmica</h3>
+<p>O uso de IA na escrita não é binário (usou/não usou). Ele existe em um espectro:</p>
+
+<table>
+    <thead>
+        <tr><th>Nível</th><th>Descrição</th><th>Exemplo</th><th>Avaliação ética</th></tr>
+    </thead>
+    <tbody>
+        <tr>
+            <td><strong>1. Nenhum uso</strong></td>
+            <td>Texto inteiramente produzido pelo estudante</td>
+            <td>Escrita manual ou em processador sem IA</td>
+            <td>Sem questão ética</td>
+        </tr>
+        <tr>
+            <td><strong>2. Correção</strong></td>
+            <td>Corretor ortográfico/gramatical com IA</td>
+            <td>Grammarly, corretor do Word</td>
+            <td>Geralmente aceito</td>
+        </tr>
+        <tr>
+            <td><strong>3. Revisão</strong></td>
+            <td>IA usada para melhorar clareza e estilo</td>
+            <td>"Reescreva este parágrafo de forma mais clara"</td>
+            <td>Zona cinzenta — depende da extensão</td>
+        </tr>
+        <tr>
+            <td><strong>4. Assistência</strong></td>
+            <td>IA usada para estruturar argumentos, gerar esboços, identificar lacunas</td>
+            <td>"Quais são as possíveis objeções a este argumento?"</td>
+            <td>Zona cinzenta — potencialmente legítimo com transparência</td>
+        </tr>
+        <tr>
+            <td><strong>5. Co-autoria</strong></td>
+            <td>IA gera parágrafos que o estudante edita e integra</td>
+            <td>"Escreva um parágrafo sobre a crítica de Hume à causalidade"</td>
+            <td>Problemático sem declaração; questionável mesmo com</td>
+        </tr>
+        <tr>
+            <td><strong>6. Substituição</strong></td>
+            <td>IA gera o texto inteiro; estudante faz ajustes mínimos</td>
+            <td>"Escreva um ensaio de 5 páginas sobre a ética kantiana"</td>
+            <td>Fraude acadêmica</td>
+        </tr>
+    </tbody>
+</table>
+
+<div class="warning-box">
+    O espectro acima é uma ferramenta de discussão, não um código normativo. As fronteiras entre os níveis são permeáveis, e instituições diferentes podem traçá-las em lugares diferentes. O ponto fundamental é: <em>transparência sobre o processo é sempre exigível</em>.
+</div>
+
+<h3>3.2 O que é autoria na era da IA?</h3>
+<p>A questão da autoria é mais profunda que a questão do plágio. Há pelo menos três concepções em jogo:</p>
+
+<ol>
+    <li><strong>Autoria como produção material:</strong> Autor é quem escreveu o texto. Nessa concepção, usar IA para gerar parágrafos compromete a autoria.</li>
+    <li><strong>Autoria como responsabilidade epistêmica:</strong> Autor é quem pode justificar cada afirmação, responder por cada argumento, defender cada posição. Nessa concepção, é possível ser autor mesmo de texto parcialmente gerado por IA — <em>se</em> o autor domina o conteúdo.</li>
+    <li><strong>Autoria como experiência cognitiva:</strong> Autor é quem viveu o processo intelectual de pensar e escrever. A escrita não é apenas comunicação — é <em>pensamento em ato</em>. Nessa concepção, a IA compromete a autoria mesmo quando o produto final é bom, porque o processo foi amputado.</li>
+</ol>
+
+<div class="citation-box">
+    "Escrever é pensar. Não escrever é, em certo sentido, não pensar completamente. O filósofo que terceiriza a escrita terceiriza o próprio ato de filosofar."
+    <span class="author">— Observação dos autores deste material</span>
+</div>
+
+<h3>3.3 Atividade: Análise de caso em grupo</h3>
+
+<div class="activity-box">
+    <strong>Duração: 25 minutos (10 min discussão em grupo + 15 min plenária)</strong><br><br>
+    Divida a turma em grupos de 4-5 pessoas. Distribua o <strong>Caso 1 — A Monografia de Marina</strong> (de <a href="dilemas.html" style="color:#27ae60;">dilemas.html</a>).<br><br>
+    Cada grupo deve responder:
+    <ol>
+        <li>Marina cometeu fraude acadêmica? Por quê?</li>
+        <li>O que a universidade deveria ter feito para prevenir esse tipo de situação?</li>
+        <li>Se Marina declarasse o uso de IA, isso mudaria a avaliação ética? E a nota?</li>
+    </ol>
+    Na plenária, registre as respostas no quadro. Identifique convergências e divergências.
+</div>
+
+<h3>3.4 Construção coletiva: Princípios éticos</h3>
+
+<div class="activity-box">
+    <strong>Duração: 10 minutos</strong><br><br>
+    A partir da discussão anterior, peça à turma que formule coletivamente <strong>3 princípios éticos para uso de IA por estudantes de filosofia</strong>. O professor facilita, registra no quadro e busca formulações que a turma endosse por consenso (ou registra dissensos). Exemplo de resultado possível:
+    <ol>
+        <li><em>"Transparência sempre: declarar qualquer uso de IA em trabalhos acadêmicos."</em></li>
+        <li><em>"IA como interlocutora, não como autora: usar para questionar, não para redigir."</em></li>
+        <li><em>"Responsabilidade epistêmica: nunca apresentar como verdadeiro algo que não verifiquei."</em></li>
+    </ol>
+</div>
+
+
+<!-- ============================================================ -->
+<!--  MÓDULO 4                                                      -->
+<!-- ============================================================ -->
+<h2 id="m4"><span class="module-tag tag-m4">MÓDULO 4</span> IA, Poder e Sociedade</h2>
+<p><span class="module-tag tag-m4">⏱ 35 MINUTOS</span></p>
+
+<h3>4.1 Quem controla a IA?</h3>
+<p>O desenvolvimento de LLMs de ponta exige bilhões de dólares em infraestrutura. O resultado: uma concentração de poder sem precedentes nas mãos de poucas empresas, quase todas do Norte Global. Isso tem três dimensões:</p>
+
+<ul>
+    <li><strong>Dimensão econômica:</strong> Monopólio ou oligopólio da infraestrutura de IA. OpenAI, Google, Meta, Microsoft e Anthropic definem o campo.</li>
+    <li><strong>Dimensão epistêmica:</strong> Essas empresas decidem em quais dados os modelos são treinados, quais comportamentos são incentivados ou censurados (via RLHF), e quais "guardrails" são impostos. Isso é, em certo sentido, controle sobre as condições de possibilidade do discurso.</li>
+    <li><strong>Dimensão geopolítica:</strong> A competição entre EUA e China pela supremacia em IA tem implicações para a soberania tecnológica de países como o Brasil, que são consumidores, não produtores, dessas tecnologias.</li>
+</ul>
+
+<div class="highlight-box">
+    <strong>Pergunta para a turma:</strong> O Brasil usa IA. Mas constrói IA? Se as ferramentas que nossos estudantes usam para pensar são desenvolvidas em Silicon Valley com dados predominantemente em inglês, o que isso significa para a produção intelectual brasileira?
+</div>
+
+<h3>4.2 Vieses algorítmicos</h3>
+<p>LLMs reproduzem e amplificam os vieses presentes em seus dados de treinamento. Estudos documentaram vieses de gênero (associação de profissões técnicas a homens), de raça (associação de criminalidade a pessoas negras), de cultura (centralidade de perspectivas anglo-americanas) e de classe (sub-representação de vozes periféricas).</p>
+
+<p>O trabalho de Timnit Gebru e Emily Bender (2021) é referência incontornável: elas argumentam que o crescimento indiscriminado de modelos de linguagem amplifica riscos de viés, que os custos ambientais são desproporcionais, e que as comunidades marginalizadas são as mais afetadas — e as menos consultadas no processo de desenvolvimento.</p>
+
+<h3>4.3 IA e desinformação</h3>
+<p>A IA generativa reduziu drasticamente o custo de produzir desinformação em escala. Antes, criar uma campanha de fake news exigia investimento humano; agora, um único operador pode gerar centenas de artigos, perfis, comentários e narrativas falsas em horas.</p>
+
+<p>Cenários preocupantes incluem:</p>
+<ul>
+    <li><strong>Deepfakes políticas:</strong> Vídeos fabricados de candidatos ou autoridades.</li>
+    <li><strong>Astroturfing automatizado:</strong> Criação de milhares de perfis falsos em redes sociais para simular consenso popular.</li>
+    <li><strong>Micro-targeting com IA:</strong> Mensagens politicamente manipulativas personalizadas por perfil do destinatário.</li>
+    <li><strong>"Flooding" informacional:</strong> Inundação de espaços públicos com conteúdo gerado automaticamente para diluir informação legítima.</li>
+</ul>
+
+<h3>4.4 Análise de caso</h3>
+<p>Use o <strong>Caso 3 — O Algoritmo Eleitoral</strong> (de <a href="dilemas.html">dilemas.html</a>) como ponto de partida para discussão.</p>
+
+<div class="highlight-box">
+    <strong>[Placeholder para caso atual]:</strong> Professor(a), insira aqui um caso de notícia recente sobre IA e desinformação/poder. Sugestões de temas para buscar: uso de IA nas eleições municipais de 2024 no Brasil; deepfakes em campanhas internacionais; decisões controversas de moderação por IA em plataformas; regulação da IA no Congresso Nacional (PL 2338/2023). A atualidade do caso aumenta significativamente o engajamento da turma.
+</div>
+
+<h3>4.5 Debate guiado (15 min)</h3>
+<p>Conduza um debate a partir da pergunta: <em>"A IA generativa é uma ameaça à democracia — ou uma ferramenta que pode fortalecê-la?"</em></p>
+<p>Regras: cada pessoa tem 1 minuto para falar. O professor facilita, não opina (até o final). Registre os argumentos principais no quadro em duas colunas.</p>
+
+
+<!-- ============================================================ -->
+<!--  MÓDULO 5                                                      -->
+<!-- ============================================================ -->
+<h2 id="m5"><span class="module-tag tag-m5">MÓDULO 5</span> Como Usar IA de Forma Produtiva e Ética</h2>
+<p><span class="module-tag tag-m5">⏱ 30 MINUTOS</span></p>
+
+<h3>5.1 Princípios gerais para uso responsável</h3>
+
+<div class="highlight-box">
+    <strong>As 5 regras de ouro do uso filosófico de IA:</strong>
+    <ol>
+        <li><strong>Transparência:</strong> Declare sempre quando e como usou IA.</li>
+        <li><strong>Verificação:</strong> Nunca aceite um output sem checar em fontes independentes.</li>
+        <li><strong>Autonomia intelectual:</strong> Use IA para expandir seu pensamento, não para substituí-lo.</li>
+        <li><strong>Consciência dos limites:</strong> Saiba o que a IA pode e o que não pode fazer — e por quê.</li>
+        <li><strong>Responsabilidade:</strong> Você é responsável por tudo que apresenta como seu, mesmo que a IA tenha ajudado.</li>
+    </ol>
+</div>
+
+<h3>5.2 Boas práticas concretas</h3>
+<ul>
+    <li><strong>Para pesquisa:</strong> Use IA para gerar hipóteses e mapear debates — depois verifique cada ponto em fontes primárias e secundárias confiáveis.</li>
+    <li><strong>Para leitura:</strong> Peça resumos como ponto de entrada, mas leia o texto original. A IA não substitui a hermenêutica.</li>
+    <li><strong>Para escrita:</strong> Use IA para revisar, identificar lacunas, testar a clareza do seu argumento — não para redigir o argumento por você.</li>
+    <li><strong>Para argumentação:</strong> Peça à IA que gere contra-argumentos, identifique falácias, simule a posição de um autor. Isso treina seu pensamento crítico.</li>
+    <li><strong>Referências bibliográficas:</strong> <em>Nunca</em> cite referências fornecidas por IA sem verificar se existem. Use bases de dados confiáveis (Google Scholar, Philpapers, JSTOR).</li>
+</ul>
+
+<div class="warning-box">
+    A IA é uma ferramenta poderosa quando usada por alguém que sabe o que está fazendo. Nas mãos de quem não sabe, é um amplificador de ignorância com aparência de competência. A diferença está no pensamento crítico do usuário — e é esse pensamento que a universidade existe para desenvolver.
+</div>
+
+
+<!-- ============================================================ -->
+<!--  BIBLIOTECA DE PROMPTS                                         -->
+<!-- ============================================================ -->
+<h2 id="prompts">📚 Biblioteca de Prompts Filosóficos</h2>
+<p>Os prompts abaixo são organizados em quatro categorias funcionais. Cada um inclui: título, o prompt propriamente dito (em caixa escura), instrução de uso e aviso sobre limitações. Adapte conforme a necessidade.</p>
+
+<!-- CATEGORIA 1: PESQUISA FILOSÓFICA -->
+<h3>Categoria 1 — Pesquisa Filosófica</h3>
+
+<h4>Prompt 1: Mapeamento de debate</h4>
+<div class="prompt-box">
+    <span class="prompt-title">Prompt</span>
+    Mapeie o debate filosófico sobre [TEMA] nos últimos 30 anos. Identifique as 3-5 posições principais, seus representantes mais citados e os argumentos centrais de cada posição. Organize em formato de tabela comparativa. Ao final, indique onde há consenso e onde há desacordo persistente.
+</div>
+<div class="prompt-meta">
+    <strong>Instrução de uso:</strong> Substitua [TEMA] pelo tópico desejado (ex: "livre-arbítrio e determinismo", "a natureza da consciência", "ética das virtudes vs. deontologia"). Use como <em>ponto de partida</em> para pesquisa, não como resultado final.<br>
+    <strong>⚠️ Limitação:</strong> O LLM pode omitir posições minoritárias importantes e inventar nomes de pesquisadores. Verifique cada nome e posição em Philpapers ou Google Scholar.
+</div>
+
+<h4>Prompt 2: Encontrar objeções</h4>
+<div class="prompt-box">
+    <span class="prompt-title">Prompt</span>
+    Estou trabalhando com a seguinte tese: "[SUA TESE]". Apresente as 5 objeções mais fortes que um filósofo crítico poderia fazer a essa tese. Para cada objeção, indique: (a) o tipo de objeção (lógica, empírica, conceitual, ética); (b) um autor ou corrente que a sustentaria; (c) como eu poderia responder.
+</div>
+<div class="prompt-meta">
+    <strong>Instrução de uso:</strong> Excelente para testar a robustez de um argumento antes de submetê-lo a um professor ou banca. Não aceite as objeções sem avaliação própria — a IA pode gerar objeções fracas ou redundantes.<br>
+    <strong>⚠️ Limitação:</strong> Autores citados podem ser imprecisamente associados às objeções. Verifique se o autor X realmente faz a objeção Y.
+</div>
+
+<h4>Prompt 3: Comparação conceitual entre autores</h4>
+<div class="prompt-box">
+    <span class="prompt-title">Prompt</span>
+    Compare o conceito de [CONCEITO] em [AUTOR A] e [AUTOR B]. Organize a comparação em: (1) definição do conceito em cada autor; (2) contexto teórico em que aparece; (3) diferenças fundamentais; (4) possíveis pontos de convergência; (5) implicações filosóficas de cada abordagem.
+</div>
+<div class="prompt-meta">
+    <strong>Instrução de uso:</strong> Use para preparar seminários ou ensaios comparativos. A resposta pode ser um excelente esqueleto, mas a carne do argumento deve vir da sua leitura dos textos originais.<br>
+    <strong>⚠️ Limitação:</strong> O LLM pode simplificar nuances cruciais. A diferença entre Dasein em Heidegger e sujeito em Husserl, por exemplo, envolve camadas de significado que um resumo de IA pode aplanar.
+</div>
+
+<h4>Prompt 4: Contextualização histórica</h4>
+<div class="prompt-box">
+    <span class="prompt-title">Prompt</span>
+    Situe a obra "[TÍTULO DA OBRA]" de [AUTOR] no contexto intelectual e histórico de sua época. Inclua: (a) que debates a obra responde; (b) quais predecessores são mais relevantes; (c) que reações a obra provocou quando publicada; (d) qual é sua relevância para debates contemporâneos.
+</div>
+<div class="prompt-meta">
+    <strong>Instrução de uso:</strong> Bom para introduções de ensaios e para compreender por que uma obra foi escrita. Verifique datas e eventos históricos citados.<br>
+    <strong>⚠️ Limitação:</strong> O LLM pode inventar reações ou atribuir influências inexistentes. Cruze com introduções de edições críticas ou artigos de revisão.
+</div>
+
+<h4>Prompt 5: Reconstrução argumentativa</h4>
+<div class="prompt-box">
+    <span class="prompt-title">Prompt</span>
+    Reconstrua o argumento central de [AUTOR] em [OBRA/CAPÍTULO] em forma de premissas e conclusão (formato de argumento formal). Para cada premissa, indique se ela é explícita no texto ou se é uma premissa implícita que você está reconstruindo. Depois, avalie a validade lógica do argumento.
+</div>
+<div class="prompt-meta">
+    <strong>Instrução de uso:</strong> Excelente exercício para compreender a estrutura lógica de argumentos filosóficos. Compare a reconstrução da IA com a sua própria.<br>
+    <strong>⚠️ Limitação:</strong> A reconstrução pode não refletir a interpretação mais aceita do argumento. Autores de tradição continental, em particular, podem ter seus argumentos distorcidos por reconstruções analíticas forçadas.
+</div>
+
+<!-- CATEGORIA 2: ESTUDO E REVISÃO -->
+<h3>Categoria 2 — Estudo e Revisão</h3>
+
+<h4>Prompt 6: Explicação de conceito</h4>
+<div class="prompt-box">
+    <span class="prompt-title">Prompt</span>
+    Explique o conceito de "[CONCEITO]" em [AUTOR] de três formas: (1) em linguagem acadêmica rigorosa (2 parágrafos); (2) em linguagem acessível para alguém sem formação filosófica (1 parágrafo); (3) por meio de uma analogia com uma situação cotidiana.
+</div>
+<div class="prompt-meta">
+    <strong>Instrução de uso:</strong> Use para testar seu próprio entendimento: se a explicação da IA faz sentido para você, é sinal de que você provavelmente já compreende o básico. Se não faz, é hora de voltar ao texto.<br>
+    <strong>⚠️ Limitação:</strong> Analogias podem ser enganosas — simplificar não é o mesmo que explicar. Verifique se a analogia captura o essencial ou se distorce.
+</div>
+
+<h4>Prompt 7: Questões de revisão</h4>
+<div class="prompt-box">
+    <span class="prompt-title">Prompt</span>
+    Crie 10 questões de revisão sobre [TEMA/AUTOR/OBRA] em três níveis: (a) 4 questões factuais/conceituais básicas; (b) 4 questões interpretativas que exigem comparação ou análise; (c) 2 questões críticas que exigem posicionamento argumentado.
+</div>
+<div class="prompt-meta">
+    <strong>Instrução de uso:</strong> Ótimo para preparação para provas e seminários. Responda às questões sem consultar a IA e depois compare.<br>
+    <strong>⚠️ Limitação:</strong> As questões podem ser genéricas. Peça reformulação se forem superficiais.
+</div>
+
+<h4>Prompt 8: Resumo estruturado</h4>
+<div class="prompt-box">
+    <span class="prompt-title">Prompt</span>
+    Faça um resumo estruturado do capítulo/texto "[TÍTULO]" de [AUTOR], organizado em: (1) Tese central; (2) Argumentos de sustentação (listados); (3) Exemplos ou ilustrações utilizados; (4) Possíveis objeções antecipadas pelo autor; (5) Conclusão e implicações.
+</div>
+<div class="prompt-meta">
+    <strong>Instrução de uso:</strong> Use <em>depois</em> de ler o texto — como forma de organizar o que leu, não como substituto da leitura.<br>
+    <strong>⚠️ Limitação:</strong> Se o texto não estiver nos dados de treinamento, a IA pode inventar o conteúdo. Isso é especialmente arriscado com textos recentes ou pouco conhecidos.
+</div>
+
+<h4>Prompt 9: Glossário personalizado</h4>
+<div class="prompt-box">
+    <span class="prompt-title">Prompt</span>
+    Crie um glossário com os 15 termos mais importantes para compreender [OBRA/AUTOR/TEMA]. Para cada termo, forneça: definição concisa, contexto de uso no autor e um exemplo de aplicação.
+</div>
+<div class="prompt-meta">
+    <strong>Instrução de uso:</strong> Ferramenta de estudo. Compare com glossários publicados em edições críticas.<br>
+    <strong>⚠️ Limitação:</strong> Definições podem ser imprecisas para termos técnicos de tradições específicas (fenomenologia, filosofia analítica, marxismo etc.).
+</div>
+
+<h4>Prompt 10: Tradução assistida com nota conceitual</h4>
+<div class="prompt-box">
+    <span class="prompt-title">Prompt</span>
+    Traduza o seguinte trecho de [IDIOMA] para português brasileiro, mantendo a precisão terminológica filosófica. Para cada termo técnico traduzido, adicione uma nota entre colchetes explicando a escolha de tradução e possíveis alternativas:
+
+    "[INSERIR TRECHO ORIGINAL]"
+</div>
+<div class="prompt-meta">
+    <strong>Instrução de uso:</strong> Especialmente útil para textos em alemão (Heidegger, Hegel, Kant) e francês (Derrida, Foucault, Deleuze). Sempre compare com traduções publicadas quando disponíveis.<br>
+    <strong>⚠️ Limitação:</strong> A IA pode optar por traduções padronizadas que não refletem as escolhas consagradas em português (ex: Dasein como "ser-aí" vs. "presença" na tradução de Márcia Sá Cavalcante Schuback).
+</div>
+
+<!-- CATEGORIA 3: ESCRITA ACADÊMICA ÉTICA -->
+<h3>Categoria 3 — Escrita Acadêmica Ética</h3>
+
+<h4>Prompt 11: Revisão de argumento</h4>
+<div class="prompt-box">
+    <span class="prompt-title">Prompt</span>
+    Leia o seguinte argumento que eu escrevi e avalie-o criticamente: identifique (a) a tese central; (b) as premissas implícitas e explícitas; (c) possíveis lacunas lógicas ou argumentativas; (d) pontos que precisam de melhor fundamentação; (e) sugestões de fortalecimento (sem reescrever o texto, apenas indicando onde e como melhorar):
+
+    "[INSERIR SEU TEXTO]"
+</div>
+<div class="prompt-meta">
+    <strong>Instrução de uso:</strong> Este é o uso ético por excelência: a IA analisa <em>seu</em> texto e oferece feedback. Você decide o que aceitar e como reescrever. O pensamento permanece seu.<br>
+    <strong>⚠️ Limitação:</strong> A IA pode sugerir "melhorias" que enfraquecem o argumento ou mudam o sentido. Avalie cada sugestão criticamente.
+</div>
+
+<h4>Prompt 12: Verificação de consistência lógica</h4>
+<div class="prompt-box">
+    <span class="prompt-title">Prompt</span>
+    Analise o seguinte texto e verifique se há contradições internas, saltos lógicos ou inconsistências argumentativas. Liste cada problema encontrado, indicando exatamente onde no texto ele ocorre e por que é um problema:
+
+    "[INSERIR SEU TEXTO]"
+</div>
+<div class="prompt-meta">
+    <strong>Instrução de uso:</strong> Use antes de submeter trabalhos finais. É como ter um leitor atento extra — mas a IA pode não captar inconsistências filosóficas sutis.<br>
+    <strong>⚠️ Limitação:</strong> A IA pode identificar "contradições" que são, na verdade, tensões dialéticas intencionais. Use seu juízo.
+</div>
+
+<h4>Prompt 13: Melhoria de clareza</h4>
+<div class="prompt-box">
+    <span class="prompt-title">Prompt</span>
+    Leia o seguinte parágrafo e indique: (a) qual é a ideia central; (b) em que ponto a formulação fica confusa ou ambígua; (c) sugestão de como eu (não você) poderia reformular para maior clareza. Não reescreva o parágrafo; apenas indique os problemas e as direções de melhoria:
+
+    "[INSERIR SEU PARÁGRAFO]"
+</div>
+<div class="prompt-meta">
+    <strong>Instrução de uso:</strong> Diferente de pedir à IA que reescreva: aqui, a IA funciona como um tutor que aponta os problemas sem resolvê-los por você. A reescrita é sua.<br>
+    <strong>⚠️ Limitação:</strong> A IA pode considerar "confuso" o que é deliberadamente complexo. Filosofia nem sempre deve ser "clara" no sentido jornalístico.
+</div>
+
+<h4>Prompt 14: Verificação de referências</h4>
+<div class="prompt-box">
+    <span class="prompt-title">Prompt</span>
+    Verifique as seguintes referências bibliográficas: para cada uma, indique se você tem informação suficiente para confirmar que ela é real (autor, título, revista/editora, ano). Sinalize qualquer referência sobre a qual não tenha certeza:
+
+    "[INSERIR LISTA DE REFERÊNCIAS]"
+</div>
+<div class="prompt-meta">
+    <strong>Instrução de uso:</strong> <strong>CUIDADO:</strong> Este prompt é paradoxal — a IA pode confirmar como "reais" referências que ela mesma inventou. Use <em>apenas</em> como primeiro filtro, e sempre confirme em Google Scholar, Philpapers ou catálogos de biblioteca.<br>
+    <strong>⚠️ Limitação:</strong> Alta taxa de falha. Não confie na IA para verificar referências; confie em bases de dados.
+</div>
+
+<h4>Prompt 15: Geração de título e resumo</h4>
+<div class="prompt-box">
+    <span class="prompt-title">Prompt</span>
+    Com base no seguinte texto acadêmico que eu escrevi, sugira 5 opções de título (acadêmico, preciso e que reflita a tese central) e um resumo/abstract de 150 palavras:
+
+    "[INSERIR SEU TEXTO OU RESUMO DO CONTEÚDO]"
+</div>
+<div class="prompt-meta">
+    <strong>Instrução de uso:</strong> Títulos e abstracts são frequentemente as partes mais difíceis de escrever. Use as sugestões como ponto de partida; adapte ao seu estilo.<br>
+    <strong>⚠️ Limitação:</strong> Os títulos sugeridos podem ser genéricos. Prefira os que captam a especificidade do seu argumento.
+</div>
+
+<!-- CATEGORIA 4: DEBATE E ARGUMENTAÇÃO CRÍTICA -->
+<h3>Categoria 4 — Debate e Argumentação Crítica</h3>
+
+<h4>Prompt 16: Gerar contra-argumentos</h4>
+<div class="prompt-box">
+    <span class="prompt-title">Prompt</span>
+    Estou defendendo a seguinte posição: "[SUA POSIÇÃO]". Gere 5 contra-argumentos fortes, cada um de uma perspectiva filosófica diferente (ex: utilitarista, deontológico, feminista, marxista, pragmatista). Para cada contra-argumento, indique qual premissa da minha posição ele ataca.
+</div>
+<div class="prompt-meta">
+    <strong>Instrução de uso:</strong> Excelente para preparação de debates e defesas de monografia/dissertação. Tente responder a cada contra-argumento antes de consultar a IA novamente.<br>
+    <strong>⚠️ Limitação:</strong> Os contra-argumentos podem ser esquemáticos. Bons contra-argumentos reais surgem de leitura e diálogo, não apenas de geração automática.
+</div>
+
+<h4>Prompt 17: Simulação de debate filosófico</h4>
+<div class="prompt-box">
+    <span class="prompt-title">Prompt</span>
+    Simule um debate entre [FILÓSOFO A] e [FILÓSOFO B] sobre o tema "[TEMA]". Cada filósofo deve apresentar pelo menos 3 argumentos e responder aos argumentos do outro. Mantenha-se fiel às posições históricas reais dos filósofos, sem inventar posições que eles não sustentariam.
+</div>
+<div class="prompt-meta">
+    <strong>Instrução de uso:</strong> Use como exercício imaginativo. Pode funcionar como material preparatório para seminários ou como disparador de reflexão própria.<br>
+    <strong>⚠️ Limitação:</strong> A IA pode atribuir aos filósofos posições simplificadas ou anacronicamente atualizadas. Confira com as obras originais.
+</div>
+
+<h4>Prompt 18: Identificação de falácias</h4>
+<div class="prompt-box">
+    <span class="prompt-title">Prompt</span>
+    Analise o seguinte trecho argumentativo e identifique todas as falácias lógicas ou informais presentes. Para cada falácia, indique: (a) o nome técnico; (b) onde exatamente no texto ela ocorre; (c) por que é uma falácia; (d) como o argumento poderia ser reformulado para evitá-la:
+
+    "[INSERIR TEXTO]"
+</div>
+<div class="prompt-meta">
+    <strong>Instrução de uso:</strong> Bom para analisar textos de terceiros (artigos de opinião, discursos políticos, textos filosóficos). Também funciona com seus próprios textos.<br>
+    <strong>⚠️ Limitação:</strong> A IA pode ser excessivamente "caridosa" e não identificar falácias sutis, ou excessivamente "rigorosa" e classificar como falácia o que é argumento válido em tradições não-formais.
+</div>
+
+<h4>Prompt 19: Advogado do diabo</h4>
+<div class="prompt-box">
+    <span class="prompt-title">Prompt</span>
+    Você é o advogado do diabo. Eu defendo que: "[SUA TESE]". Sua tarefa é atacar essa posição da forma mais rigorosa possível, sem concessões. Use argumentos lógicos, exemplos empíricos, analogias e apelos a consequências indesejáveis. Não seja gentil.
+</div>
+<div class="prompt-meta">
+    <strong>Instrução de uso:</strong> Excelente para testar a solidez de uma tese antes de submetê-la. A instrução "não seja gentil" produz respostas mais incisivas.<br>
+    <strong>⚠️ Limitação:</strong> A IA pode gerar ataques superficiais disfarçados de rigor. Avalie se os contra-argumentos são genuinamente desafiadores.
+</div>
+
+<h4>Prompt 20: Posição original sobre tema novo</h4>
+<div class="prompt-box">
+    <span class="prompt-title">Prompt</span>
+    Não me dê uma resposta pronta. Em vez disso, faça-me uma sequência de 5-7 perguntas socráticas que me ajudem a desenvolver minha própria posição filosófica sobre o seguinte tema: "[TEMA]". Comece pela pergunta mais fundamental e avance progressivamente para questões mais complexas.
+</div>
+<div class="prompt-meta">
+    <strong>Instrução de uso:</strong> O melhor uso possível de IA para formação filosófica: não pede resposta, pede perguntas. Responda a cada pergunta por escrito antes de pedir a próxima.<br>
+    <strong>⚠️ Limitação:</strong> As perguntas podem ser genéricas. Se forem, peça reformulação mais específica ao seu contexto argumentativo.
+</div>
+
+<h4>Prompt 21: Síntese de perspectivas conflitantes</h4>
+<div class="prompt-box">
+    <span class="prompt-title">Prompt</span>
+    Existem pelo menos duas posições opostas sobre [TEMA]: [POSIÇÃO A] e [POSIÇÃO B]. Existe uma terceira via filosófica que reconheça os méritos de ambas sem cair em ecletismo superficial? Proponha uma posição sintética, indicando que concessões cada lado precisaria fazer e que ganhos a síntese traria.
+</div>
+<div class="prompt-meta">
+    <strong>Instrução de uso:</strong> Use como exercício dialético. A síntese proposta pela IA pode ser interessante, mas frequentemente é conciliatória demais. A melhor síntese é a sua.<br>
+    <strong>⚠️ Limitação:</strong> Falsas sínteses são um risco real. Nem todo conflito filosófico admite resolução — às vezes a tensão é o ponto.
+</div>
+
+
+<!-- ============================================================ -->
+<!--  ENCERRAMENTO                                                  -->
+<!-- ============================================================ -->
+<h2 id="encerramento">Encerramento — Síntese e Provocações Finais</h2>
+<p><span class="module-tag tag-m5">⏱ 20 MINUTOS</span></p>
+
+<h3>Síntese coletiva</h3>
+<p>Peça à turma que sintetize, coletivamente, os pontos mais importantes da oficina. Use a técnica do "uma palavra": cada pessoa diz uma palavra que resuma o que leva da oficina. Registre no quadro. Depois, selecione 3-4 palavras e peça que os autores expliquem por que escolheram aquela palavra.</p>
+
+<h3>Sondagem final</h3>
+<p>Se fez a sondagem inicial, repita as mesmas perguntas. Compare os resultados. Mudou algo? O que mudou e o que permaneceu? A comparação é, em si, objeto de reflexão.</p>
+
+<h3>Avaliação rápida</h3>
+<p>Ticket de saída: cada participante escreve em um papel (ou formulário):</p>
+<ul>
+    <li>(a) Uma coisa que aprendeu</li>
+    <li>(b) Uma coisa com que discorda</li>
+    <li>(c) Uma pergunta que ficou</li>
+</ul>
+
+<h3>Indicações de leitura e materiais</h3>
+<p>Indique o site da oficina (este material!) e destaque 3-4 recursos para diferentes níveis de interesse:</p>
+<ul>
+    <li><strong>Para quem quer um primeiro contato:</strong> Assistir "AI and the Future of Humanity" de Yuval Noah Harari no YouTube.</li>
+    <li><strong>Para quem quer ler filosofia da mente e IA:</strong> Searle, "Minds, Brains, and Programs" (1980) — 8 páginas, leitura essencial.</li>
+    <li><strong>Para quem quer pensar ética e IA:</strong> Bender et al., "On the Dangers of Stochastic Parrots" (2021).</li>
+    <li><strong>Para quem quer entender o lado técnico:</strong> Stephen Wolfram, "What Is ChatGPT Doing... and Why Does It Work?" (2023).</li>
+</ul>
+
+<!-- PROVOCAÇÕES FINAIS -->
+<div class="provocations">
+    <h2>Provocações Finais — Para Levar Para Casa</h2>
+    <ol>
+        <li><strong>Se você saiu desta oficina com respostas claras</strong>, talvez não tenha prestado atenção suficiente. As perguntas que a IA levanta para a filosofia não têm — e talvez nunca tenham — respostas definitivas. A função da filosofia não é resolver, é manter a pergunta viva.</li>
+        <li><strong>Amanhã, quando você abrir o ChatGPT</strong>, vai fazê-lo de forma diferente? Se sim, o quê mudou? Se não, esta oficina falhou — ou você já era um usuário consciente?</li>
+        <li><strong>Um LLM poderia ter produzido todo o conteúdo desta oficina.</strong> Teria sido a mesma experiência? Se não, o que faltaria? Se sim — o que isso diz sobre nós?</li>
+        <li><strong>"Sei que nada sei"</strong> — a frase atribuída a Sócrates é o ponto de partida da filosofia. Em um mundo onde a IA simula saber tudo, a ignorância socrática é fraqueza ou a forma mais radical de resistência intelectual?</li>
+        <li><strong>Você é a primeira geração de estudantes de Filosofia que terá que lidar com isso.</strong> Não há manual pronto. Não há consenso. O caminho se faz ao caminhar — e a qualidade do caminho depende da qualidade do seu pensamento. Pense.</li>
+    </ol>
+</div>
+
+</main>
+
+<footer class="page-footer">
+    <a href="index.html" class="btn-back">← Voltar ao índice</a>
+    <p>Filosofia & Inteligência Artificial — Oficina Universitária · 2025</p>
+</footer>
+
+</body>
+</html>

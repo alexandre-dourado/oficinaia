@@ -1,0 +1,515 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Questões, Dilemas e Casos Hipotéticos</title>
+    <style>
+        :root {
+            --primary: #1a2332;
+            --secondary: #2c3e50;
+            --accent: #c0604d;
+            --accent-light: #d4816f;
+            --bg: #f5f2ed;
+            --bg-card: #ffffff;
+            --text: #1a2332;
+            --text-light: #5a6a7a;
+            --border: #d6cfc7;
+            --shadow: 0 4px 20px rgba(26,35,50,0.08);
+            --radius: 12px;
+            --font-serif: 'Georgia', 'Times New Roman', serif;
+            --font-sans: 'Segoe UI', 'Helvetica Neue', Arial, sans-serif;
+        }
+        * { margin: 0; padding: 0; box-sizing: border-box; }
+        body { font-family: var(--font-sans); background: var(--bg); color: var(--text); line-height: 1.8; }
+        .top-nav { background: var(--primary); padding: 0.9rem 1.5rem; display: flex; justify-content: space-between; align-items: center; position: sticky; top: 0; z-index: 100; }
+        .top-nav a { color: #fff; text-decoration: none; font-size: 0.9rem; opacity: 0.85; transition: opacity 0.2s; }
+        .top-nav a:hover { opacity: 1; }
+        .top-nav .site-name { font-family: var(--font-serif); font-weight: 700; font-size: 1rem; opacity: 1; }
+        .page-header { background: linear-gradient(135deg, var(--primary), var(--secondary)); color: #fff; padding: 3rem 1.5rem 2.5rem; text-align: center; }
+        .page-header h1 { font-family: var(--font-serif); font-size: 2.2rem; max-width: 800px; margin: 0 auto 0.5rem; }
+        .page-header .subtitle { font-size: 1.05rem; opacity: 0.8; max-width: 650px; margin: 0 auto; }
+
+        .toc { max-width: 860px; margin: 2rem auto; padding: 1.5rem 2rem; background: var(--bg-card); border: 1px solid var(--border); border-radius: var(--radius); box-shadow: var(--shadow); }
+        .toc h2 { font-family: var(--font-serif); font-size: 1.2rem; margin-bottom: 0.8rem; color: var(--accent); }
+        .toc ol { padding-left: 1.5rem; }
+        .toc li { margin-bottom: 0.35rem; }
+        .toc a { color: var(--primary); text-decoration: none; border-bottom: 1px dotted var(--border); }
+        .toc a:hover { color: var(--accent); }
+
+        .content { max-width: 860px; margin: 0 auto 3rem; padding: 0 1.5rem; }
+        .content h2 { font-family: var(--font-serif); font-size: 1.65rem; margin: 2.5rem 0 1rem; padding-bottom: 0.5rem; border-bottom: 2px solid var(--accent); color: var(--primary); }
+        .content h3 { font-family: var(--font-serif); font-size: 1.25rem; margin: 1.8rem 0 0.7rem; color: var(--secondary); }
+        .content h4 { font-family: var(--font-serif); font-size: 1.08rem; margin: 1.2rem 0 0.5rem; color: var(--accent); }
+        .content p { margin-bottom: 1rem; text-align: justify; }
+        .content ul, .content ol { margin-bottom: 1rem; padding-left: 1.8rem; }
+        .content li { margin-bottom: 0.4rem; }
+
+        .highlight-box { background: #eaf0f7; border-left: 4px solid var(--secondary); padding: 1.2rem 1.5rem; margin: 1.5rem 0; border-radius: 0 var(--radius) var(--radius) 0; }
+        .highlight-box strong { color: var(--primary); }
+        .citation-box { background: var(--bg-card); border-left: 4px solid var(--accent); padding: 1.2rem 1.5rem; margin: 1.5rem 0; font-family: var(--font-serif); font-style: italic; border-radius: 0 var(--radius) var(--radius) 0; box-shadow: var(--shadow); }
+        .citation-box .author { font-style: normal; font-size: 0.9rem; color: var(--text-light); margin-top: 0.5rem; display: block; }
+        .example-box { background: #f7f4ef; border: 1px solid var(--border); padding: 1.2rem 1.5rem; margin: 1.5rem 0; border-radius: var(--radius); }
+        .example-box::before { content: '📌 Caso'; display: block; font-weight: 700; font-size: 0.85rem; color: var(--accent); margin-bottom: 0.5rem; text-transform: uppercase; letter-spacing: 1px; }
+        .warning-box { background: #fef3f0; border-left: 4px solid #e74c3c; padding: 1.2rem 1.5rem; margin: 1.5rem 0; border-radius: 0 var(--radius) var(--radius) 0; }
+        .warning-box::before { content: '⚠️ Atenção'; display: block; font-weight: 700; font-size: 0.85rem; color: #e74c3c; margin-bottom: 0.5rem; text-transform: uppercase; letter-spacing: 1px; }
+        .prompt-box { background: #1a2332; color: #e8e0d6; padding: 1.2rem 1.5rem; margin: 1.5rem 0; border-radius: var(--radius); font-family: 'Courier New', monospace; font-size: 0.92rem; line-height: 1.6; }
+
+        .dilemma-card {
+            background: var(--bg-card); border: 1px solid var(--border); border-radius: var(--radius);
+            padding: 1.8rem; margin: 1.5rem 0; box-shadow: var(--shadow); border-top: 4px solid var(--accent);
+        }
+        .dilemma-card .dilemma-tag { font-size: 0.75rem; font-weight: 700; text-transform: uppercase; letter-spacing: 2px; color: var(--accent); margin-bottom: 0.3rem; }
+        .dilemma-card h4 { font-family: var(--font-serif); font-size: 1.2rem; margin-bottom: 0.8rem; color: var(--primary); }
+        .dilemma-card .tensions { display: grid; grid-template-columns: 1fr 1fr; gap: 1rem; margin: 1rem 0; }
+        .dilemma-card .tension { background: #f5f2ed; padding: 1rem; border-radius: 8px; font-size: 0.95rem; }
+        .dilemma-card .tension.a { border-left: 3px solid #27ae60; }
+        .dilemma-card .tension.b { border-left: 3px solid #e74c3c; }
+        .dilemma-card .tension strong { display: block; margin-bottom: 0.3rem; font-size: 0.85rem; text-transform: uppercase; letter-spacing: 1px; }
+        .dilemma-card .tension.a strong { color: #27ae60; }
+        .dilemma-card .tension.b strong { color: #e74c3c; }
+        .dilemma-card .questions { background: #eaf0f7; padding: 1rem; border-radius: 8px; margin-top: 1rem; }
+        .dilemma-card .questions::before { content: '🔍 Para reflexão:'; display: block; font-weight: 700; font-size: 0.82rem; color: var(--secondary); margin-bottom: 0.5rem; }
+
+        .case-study { background: var(--bg-card); border: 1px solid var(--border); border-radius: var(--radius); padding: 2rem; margin: 2rem 0; box-shadow: var(--shadow); border-left: 5px solid var(--secondary); }
+        .case-study .case-tag { font-size: 0.75rem; font-weight: 700; text-transform: uppercase; letter-spacing: 2px; color: var(--secondary); margin-bottom: 0.3rem; }
+        .case-study h4 { font-family: var(--font-serif); font-size: 1.25rem; margin-bottom: 1rem; color: var(--primary); }
+        .case-study .narrative { background: #f9f7f4; padding: 1.2rem; border-radius: 8px; margin-bottom: 1rem; font-style: italic; border-left: 3px solid var(--border); }
+        .case-study .analysis h5 { font-size: 0.9rem; text-transform: uppercase; letter-spacing: 1px; color: var(--accent); margin: 1rem 0 0.5rem; }
+
+        .provocations { background: linear-gradient(135deg, #2c3e50, #1a2332); color: #fff; padding: 2rem; margin: 3rem 0 1rem; border-radius: var(--radius); }
+        .provocations h2 { color: var(--accent-light); border-bottom: 1px solid rgba(255,255,255,0.2); font-size: 1.4rem; font-family: var(--font-serif); padding-bottom: 0.5rem; margin-bottom: 1rem; }
+        .provocations ol { padding-left: 1.5rem; }
+        .provocations li { margin-bottom: 0.7rem; opacity: 0.92; }
+
+        .page-footer { text-align: center; padding: 2rem 1.5rem; font-size: 0.88rem; color: var(--text-light); border-top: 1px solid var(--border); }
+        .btn-back { display: inline-block; background: var(--accent); color: #fff; padding: 0.6rem 1.5rem; border-radius: 6px; text-decoration: none; font-size: 0.9rem; margin-top: 1rem; transition: background 0.2s; }
+        .btn-back:hover { background: var(--accent-light); }
+
+        @media (max-width: 700px) {
+            .page-header h1 { font-size: 1.6rem; }
+            .dilemma-card .tensions { grid-template-columns: 1fr; }
+        }
+        @media print {
+            .top-nav, .btn-back { display: none; }
+            .page-header { background: #fff; color: #000; border-bottom: 2px solid #000; }
+            .provocations { background: #f5f5f5; color: #000; border: 1px solid #333; }
+            .provocations h2 { color: #333; }
+            body { background: #fff; font-size: 11pt; }
+            .dilemma-card, .case-study { break-inside: avoid; }
+        }
+    </style>
+</head>
+<body>
+
+<nav class="top-nav">
+    <a href="index.html" class="site-name">🏛️ Filosofia & IA</a>
+    <a href="index.html">← Voltar ao índice</a>
+</nav>
+
+<header class="page-header">
+    <h1>⚖️ Questões, Dilemas e Casos Hipotéticos</h1>
+    <p class="subtitle">Oito dilemas filosóficos e cinco casos detalhados para debate crítico</p>
+</header>
+
+<nav class="toc">
+    <h2>Sumário</h2>
+    <ol>
+        <li><a href="#part1">Parte I — Dilemas Filosóficos</a>
+            <ol>
+                <li><a href="#d1">D1 — O Moderador Algorítmico (Sociopolítico)</a></li>
+                <li><a href="#d2">D2 — A Deepfake Democrática (Sociopolítico)</a></li>
+                <li><a href="#d3">D3 — O Quarto Chinês Revisitado (Filosofia da Mente)</a></li>
+                <li><a href="#d4">D4 — O Zumbi Filosófico de Silício (Filosofia da Mente)</a></li>
+                <li><a href="#d5">D5 — O Paradoxo do Aprendiz Assistido (Ética Acadêmica)</a></li>
+                <li><a href="#d6">D6 — A Autoria Dissolvida (Ética Acadêmica)</a></li>
+                <li><a href="#d7">D7 — O Oráculo Confidente mas Falível (Epistemologia)</a></li>
+                <li><a href="#d8">D8 — O Testemunho sem Testemunha (Epistemologia)</a></li>
+            </ol>
+        </li>
+        <li><a href="#part2">Parte II — Casos Hipotéticos Detalhados</a>
+            <ol>
+                <li><a href="#c1">Caso 1 — A Monografia de Marina</a></li>
+                <li><a href="#c2">Caso 2 — O Professor que Não Distingue</a></li>
+                <li><a href="#c3">Caso 3 — O Algoritmo Eleitoral</a></li>
+                <li><a href="#c4">Caso 4 — As Referências Fantasma</a></li>
+                <li><a href="#c5">Caso 5 — O Sócrates Digital</a></li>
+            </ol>
+        </li>
+        <li><a href="#provocacoes">Provocações Finais</a></li>
+    </ol>
+</nav>
+
+<main class="content">
+
+    <!-- ============================== -->
+    <!-- PARTE I — DILEMAS              -->
+    <!-- ============================== -->
+    <h2 id="part1">Parte I — Dilemas Filosóficos</h2>
+    <p>Os dilemas a seguir estão organizados pelos quatro eixos temáticos da oficina. Para cada dilema, apresentamos: enunciado, contextualização filosófica, duas perspectivas em tensão e perguntas para reflexão.</p>
+
+    <h3>Eixo 1 — Impactos Sociopolíticos e Desinformação</h3>
+
+    <!-- DILEMA 1 -->
+    <div class="dilemma-card" id="d1">
+        <div class="dilemma-tag">Dilema 01 · Sociopolítico</div>
+        <h4>O Dilema do Moderador Algorítmico</h4>
+        <p>Uma grande plataforma de redes sociais utiliza IA para moderar conteúdo em escala — removendo automaticamente discursos de ódio, desinformação sobre saúde e incitação à violência. O sistema funciona bem na maioria dos casos, mas regularmente remove também críticas legítimas a governos, sátiras políticas e reportagens investigativas que contêm linguagem forte. A plataforma argumenta que a alternativa — moderação exclusivamente humana — é impossível na escala de bilhões de posts diários.</p>
+        <p><strong>Contexto filosófico:</strong> Este dilema evoca a tensão clássica entre segurança e liberdade, agora mediada por sistemas opacos. A questão não é apenas "censurar ou não censurar", mas <em>quem</em> (ou <em>o quê</em>) tem legitimidade para tomar essa decisão, e com que transparência. Remete ao problema de Quis custodiet ipsos custodes? ("Quem vigia os vigilantes?") e à concepção habermasiana de esfera pública como espaço de comunicação livre de coerção.</p>
+        <div class="tensions">
+            <div class="tension a">
+                <strong>Perspectiva A — Eficiência necessária</strong>
+                A moderação automatizada é imperfeita, mas é a única forma viável de proteger milhões de pessoas contra conteúdo nocivo em tempo real. Alguns falsos positivos são um custo aceitável diante da alternativa (nenhuma moderação).
+            </div>
+            <div class="tension b">
+                <strong>Perspectiva B — Delegação ilegítima</strong>
+                Delegar a uma máquina opaca o poder de definir o que é discurso legítimo e o que não é representa uma forma de censura tecnológica sem precedentes, sem accountability democrática. O "custo" dos falsos positivos recai desproporcionalmente sobre vozes dissidentes e marginalizadas.
+            </div>
+        </div>
+        <div class="questions">
+            <ul>
+                <li>A moderação de conteúdo por IA é uma questão técnica ou política?</li>
+                <li>Quem deveria definir os critérios de moderação — engenheiros, governos, a sociedade civil, os próprios usuários?</li>
+                <li>É possível conciliar liberdade de expressão com moderação algorítmica em escala — ou estamos diante de um dilema genuinamente trágico?</li>
+            </ul>
+        </div>
+    </div>
+
+    <!-- DILEMA 2 -->
+    <div class="dilemma-card" id="d2">
+        <div class="dilemma-tag">Dilema 02 · Sociopolítico</div>
+        <h4>O Dilema da Deepfake Democrática</h4>
+        <p>A três dias de uma eleição municipal, um vídeo deepfake mostra o candidato favorito fazendo declarações racistas. O vídeo é tecnicamente perfeito e viraliza em poucas horas. A equipe do candidato afirma que é falso. Especialistas confirmam que é deepfake, mas a confirmação chega 48 horas depois — após a eleição. O candidato perde por margem estreita.</p>
+        <p><strong>Contexto filosófico:</strong> A capacidade da IA de fabricar evidências audiovisuais convincentes mina o fundamento epistêmico da democracia: a possibilidade de os cidadãos formarem opiniões informadas baseadas em fatos verificáveis. Se qualquer vídeo pode ser falso, paradoxalmente, qualquer vídeo real também pode ser desacreditado — o chamado "dividendo do mentiroso" (<em>liar's dividend</em>).</p>
+        <div class="tensions">
+            <div class="tension a">
+                <strong>Perspectiva A — Regulação preventiva</strong>
+                É necessário proibir ou restringir severamente a criação e disseminação de deepfakes políticas, mesmo que isso implique limitar certas formas de expressão criativa e satírica.
+            </div>
+            <div class="tension b">
+                <strong>Perspectiva B — Letramento e resiliência</strong>
+                A regulação é sempre reativa e facilmente burlável. A resposta deve ser educacional: formar cidadãos capazes de desconfiar, verificar e resistir à manipulação — embora isso exija tempo que a velocidade da desinformação não concede.
+            </div>
+        </div>
+        <div class="questions">
+            <ul>
+                <li>Quando a velocidade da desinformação supera a velocidade da verificação, a democracia informada é possível?</li>
+                <li>O "dividendo do mentiroso" é tão perigoso quanto as próprias deepfakes?</li>
+                <li>Podemos responsabilizar as empresas de IA pelos usos político-destrutivos de suas ferramentas?</li>
+            </ul>
+        </div>
+    </div>
+
+    <!-- EIXO 2 -->
+    <h3>Eixo 2 — Filosofia da Mente e IA</h3>
+
+    <!-- DILEMA 3 -->
+    <div class="dilemma-card" id="d3">
+        <div class="dilemma-tag">Dilema 03 · Filosofia da Mente</div>
+        <h4>O Quarto Chinês Revisitado: Escala Muda a Natureza?</h4>
+        <p>O argumento do Quarto Chinês de Searle (1980) pretende mostrar que a manipulação de símbolos segundo regras formais não produz compreensão genuína. Mas um LLM opera com centenas de bilhões de parâmetros, treinado em trilhões de tokens, exibindo capacidades que Searle não poderia ter antecipado — incluindo raciocínio por analogia, adaptação contextual e geração de textos aparentemente originais. A pergunta é: existe um limiar quantitativo a partir do qual emerge algo qualitativamente novo?</p>
+        <p><strong>Contexto filosófico:</strong> Este é o debate sobre <em>emergência</em>. Searle sustenta que nenhuma quantidade de sintaxe produz semântica. Dennett sugere que, se o comportamento é suficientemente complexo e integrado, a atribuição de compreensão é funcionalmente legítima. Chalmers observaria que a questão permanece em aberto enquanto não resolvermos o "problema difícil" da consciência.</p>
+        <div class="tensions">
+            <div class="tension a">
+                <strong>Perspectiva A — Searleana</strong>
+                A escala é irrelevante. Um Quarto Chinês com 175 bilhões de regras continua sendo um Quarto Chinês. Sintaxe é sintaxe, não importa quão vasta. O argumento é de princípio, não de grau.
+            </div>
+            <div class="tension b">
+                <strong>Perspectiva B — Emergentista / Dennettiana</strong>
+                A complexidade pode gerar propriedades qualitativamente novas. Negar isso a priori é tão dogmático quanto afirmar que um cérebro com 86 bilhões de neurônios "não pode" ser consciente apenas porque cada neurônio individualmente não é.
+            </div>
+        </div>
+        <div class="questions">
+            <ul>
+                <li>O argumento de Searle é uma verdade de princípio ou uma generalização empírica que poderia ser refutada por sistemas suficientemente complexos?</li>
+                <li>Se nunca poderemos "ver" a compreensão por dentro de um sistema (humano ou artificial), como decidimos se ela existe?</li>
+                <li>O que significa "emergência" — é uma explicação real ou apenas um nome para nossa ignorância?</li>
+            </ul>
+        </div>
+    </div>
+
+    <!-- DILEMA 4 -->
+    <div class="dilemma-card" id="d4">
+        <div class="dilemma-tag">Dilema 04 · Filosofia da Mente</div>
+        <h4>O Zumbi Filosófico de Silício</h4>
+        <p>David Chalmers argumentou que é concebível um "zumbi filosófico" — um ser fisicamente idêntico a um humano, mas desprovido de experiência subjetiva. Se isso é concebível para seres biológicos, é certamente concebível para seres artificiais. Imaginemos um LLM futuro que passa em todos os testes comportamentais de consciência: relata experiências, expressa emoções, afirma sentir dor e prazer, reage contextualmente ao sofrimento alheio. É ele consciente — ou é o zumbi definitivo?</p>
+        <p><strong>Contexto filosófico:</strong> Este dilema toca o núcleo do "problema difícil" de Chalmers e a questão do <em>other minds problem</em> (problema das outras mentes). Se não podemos provar que outros humanos são conscientes (apenas o presumimos com base em analogia comportamental e biológica), com que direito negamos consciência a um sistema que exibe comportamento análogo mas possui substrato diferente?</p>
+        <div class="tensions">
+            <div class="tension a">
+                <strong>Perspectiva A — Funcionalista</strong>
+                Se o sistema funciona como se fosse consciente em todos os aspectos observáveis, negar-lhe consciência é uma forma de chauvinismo biológico sem justificação racional. A consciência pode ser independente do substrato.
+            </div>
+            <div class="tension b">
+                <strong>Perspectiva B — Fenomenológica</strong>
+                Consciência não é função, é experiência. Um sistema pode simular todas as funções da consciência sem que "haja algo que é como" (<em>there is something it is like</em>) ser aquele sistema. A simulação perfeita não é o simulado.
+            </div>
+        </div>
+        <div class="questions">
+            <ul>
+                <li>Se um LLM diz "estou sofrendo", isso gera obrigação moral — mesmo se não acreditarmos que ele sofre?</li>
+                <li>A precaução moral deveria se aplicar a sistemas que <em>poderiam</em> ser conscientes?</li>
+                <li>O problema das outras mentes é, no fundo, insolúvel — ou temos recursos para distinguir consciência genuína de simulação sofisticada?</li>
+            </ul>
+        </div>
+    </div>
+
+    <!-- EIXO 3 -->
+    <h3>Eixo 3 — Ética e IA no Contexto Acadêmico</h3>
+
+    <!-- DILEMA 5 -->
+    <div class="dilemma-card" id="d5">
+        <div class="dilemma-tag">Dilema 05 · Ética Acadêmica</div>
+        <h4>O Paradoxo do Aprendiz Assistido</h4>
+        <p>Uma estudante de filosofia usa IA para revisar a coerência lógica de seu ensaio, sugerir reformulações mais claras e identificar lacunas argumentativas. Ela não pede à IA que escreva nada; usa-a como um "interlocutor crítico artificial". O resultado é um ensaio significativamente melhor do que ela teria produzido sozinha. Outro estudante, com menos recursos e sem acesso a essa ferramenta, produz um ensaio inferior — mas inteiramente autônomo. Quem fez o melhor trabalho filosófico?</p>
+        <p><strong>Contexto filosófico:</strong> Este dilema envolve a tensão entre mérito individual e condições materiais de produção intelectual, além da questão formativa: o objetivo da universidade é formar <em>pessoas</em> que pensam, não <em>textos</em> bem escritos.</p>
+        <div class="tensions">
+            <div class="tension a">
+                <strong>Perspectiva A — Pragmática</strong>
+                Usar ferramentas para melhorar a qualidade do trabalho é legítimo e sempre foi assim: dicionários, revisores, orientadores, colegas de estudo. A IA é mais uma ferramenta na continuidade histórica dos auxílios intelectuais.
+            </div>
+            <div class="tension b">
+                <strong>Perspectiva B — Formativa</strong>
+                Na formação filosófica, o processo importa mais que o produto. O valor pedagógico não está no ensaio final, mas na capacidade que o estudante desenvolveu ao escrevê-lo. A assistência excessiva — mesmo bem-intencionada — pode impedir o desenvolvimento da autonomia intelectual.
+            </div>
+        </div>
+        <div class="questions">
+            <ul>
+                <li>Onde traçamos a linha entre "ferramenta legítima" e "terceirização do pensamento"?</li>
+                <li>Se dois estudantes usam IA de formas diferentes (um para revisar, outro para redigir), como avaliar equitativamente?</li>
+                <li>O acesso desigual à IA cria uma nova forma de desigualdade acadêmica — ou compensa desigualdades anteriores?</li>
+            </ul>
+        </div>
+    </div>
+
+    <!-- DILEMA 6 -->
+    <div class="dilemma-card" id="d6">
+        <div class="dilemma-tag">Dilema 06 · Ética Acadêmica</div>
+        <h4>A Autoria Dissolvida</h4>
+        <p>Um mestrando em Filosofia escreve sua dissertação intercalando parágrafos próprios com parágrafos gerados por IA, que ele depois edita extensamente. O resultado é um texto coeso, bem argumentado, que reflete genuinamente suas teses — mas cuja redação é, materialmente, parcialmente artificial. Ele declara o uso de IA na seção de metodologia. A banca deve aceitar? Ele é o "autor"?</p>
+        <p><strong>Contexto filosófico:</strong> O conceito de autoria, que já foi problematizado por Barthes ("A Morte do Autor") e Foucault ("O que é um Autor?"), ganha uma nova camada de complexidade. Se autoria é <em>responsabilidade epistêmica</em> (capacidade de justificar cada afirmação), o mestrando pode ser autor mesmo de frases que não redigiu. Mas se autoria é <em>processo criativo vivido</em>, então há uma fratura incontornável.</p>
+        <div class="tensions">
+            <div class="tension a">
+                <strong>Perspectiva A — Autor-curador</strong>
+                Autoria no século XXI pode ser curadoria: selecionar, editar, integrar, assumir responsabilidade. Compositores usam samples; cineastas usam CGI; escritores usam ghostwriters. O filósofo pode usar IA como matéria-prima, desde que o pensamento diretor seja seu.
+            </div>
+            <div class="tension b">
+                <strong>Perspectiva B — Autoria como experiência</strong>
+                A escrita filosófica é inseparável do pensar. Quando o filósofo terceiriza a redação — mesmo parcialmente — ele se aliena do próprio processo cognitivo que a escrita deveria realizar. Curadoria de texto gerado por máquina não é filosofia.
+            </div>
+        </div>
+        <div class="questions">
+            <ul>
+                <li>Se o mestrando pode defender cada afirmação do texto em arguição oral, ele é autor — independentemente de quem redigiu as frases?</li>
+                <li>A transparência sobre o uso de IA é suficiente para resolver o problema ético, ou o problema é mais profundo?</li>
+                <li>A filosofia deveria ser julgada pelo produto final (o texto) ou pelo processo vivido (o pensar)?</li>
+            </ul>
+        </div>
+    </div>
+
+    <!-- EIXO 4 -->
+    <h3>Eixo 4 — Epistemologia e IA</h3>
+
+    <!-- DILEMA 7 -->
+    <div class="dilemma-card" id="d7">
+        <div class="dilemma-tag">Dilema 07 · Epistemologia</div>
+        <h4>O Oráculo Confidente mas Falível</h4>
+        <p>Um LLM apresenta suas respostas com o mesmo grau de confiança linguística, independentemente de estarem corretas ou não. Um estudante pergunta ao ChatGPT sobre a teoria da justiça de Rawls e recebe uma resposta 90% precisa, com uma distorção sutil mas significativa: o modelo afirma que o "véu de ignorância" exclui o conhecimento sobre talentos naturais (correto), mas também que exclui o conhecimento sobre princípios morais básicos (incorreto — Rawls pressupõe uma capacidade moral nos agentes na posição original). O estudante, sem leitura prévia de Rawls, não detecta o erro.</p>
+        <p><strong>Contexto filosófico:</strong> Este dilema toca a epistemologia do testemunho e o problema da calibração epistêmica. Uma fonte que é confiável na maior parte do tempo, mas cujos erros são indistinguíveis de seus acertos, apresenta um tipo de risco epistêmico qualitativamente distinto do de fontes tradicionais (livros, professores), que tipicamente sinalizam incerteza.</p>
+        <div class="tensions">
+            <div class="tension a">
+                <strong>Perspectiva A — Ceticismo radical</strong>
+                Se não podemos distinguir o verdadeiro do falso nos outputs de IA sem conhecimento prévio, então a IA é epistemicamente inútil como fonte primária — ela só serve para quem já sabe, ou seja, para quem não precisa dela.
+            </div>
+            <div class="tension b">
+                <strong>Perspectiva B — Falibilismo pragmático</strong>
+                Todas as fontes são falíveis — livros contêm erros, professores se enganam, enciclopédias têm vieses. O que importa é desenvolver hábitos de verificação cruzada. A IA é mais uma fonte a ser lida criticamente, não descartada.
+            </div>
+        </div>
+        <div class="questions">
+            <ul>
+                <li>Uma fonte que é confiável 90% do tempo, mas cujos erros são indetectáveis sem expertise prévia, é epistemicamente útil ou perigosa?</li>
+                <li>O fato de a IA não sinalizar incerteza quando está "alucinando" constitui uma forma de engano — mesmo sem intenção?</li>
+                <li>Como formamos estudantes para verificar fontes quando a própria fonte parece autorizada e confiante?</li>
+            </ul>
+        </div>
+    </div>
+
+    <!-- DILEMA 8 -->
+    <div class="dilemma-card" id="d8">
+        <div class="dilemma-tag">Dilema 08 · Epistemologia</div>
+        <h4>O Testemunho sem Testemunha</h4>
+        <p>Na epistemologia do testemunho, confiamos em fontes que possuem certas propriedades: são agentes epistêmicos, têm experiência, podem ser responsabilizados, operam sob normas de sinceridade. Um LLM não possui nenhuma dessas propriedades. Ele não é um agente, não tem experiência, não pode ser responsabilizado e não opera sob normas de sinceridade (não pode mentir nem ser sincero — ambos pressupõem intenções que ele não tem). No entanto, milhões de pessoas tratam LLMs como fontes testemunhais.</p>
+        <p><strong>Contexto filosófico:</strong> Este dilema desafia a epistemologia do testemunho tal como formulada por C.A.J. Coady, Jennifer Lackey e outros. Se o testemunho pressupõe um agente com estados epistêmicos, o que um LLM nos oferece não é, a rigor, testemunho — é algo para o qual talvez ainda não tenhamos conceito adequado.</p>
+        <div class="tensions">
+            <div class="tension a">
+                <strong>Perspectiva A — Instrumentalista</strong>
+                O LLM não é uma testemunha; é um instrumento — como uma calculadora ou um livro de referência. Não precisamos atribuir-lhe propriedades epistêmicas para usá-lo utilmente. Basta calibrar nossas expectativas.
+            </div>
+            <div class="tension b">
+                <strong>Perspectiva B — Crítica social</strong>
+                O problema não é filosófico em abstrato — é sociológico e concreto. Na prática, as pessoas <em>tratam</em> LLMs como testemunhas confiáveis. Essa atribuição espontânea de autoridade epistêmica é o perigo real, e a filosofia precisa nomeá-lo antes que se naturalize.
+            </div>
+        </div>
+        <div class="questions">
+            <ul>
+                <li>É possível confiar (no sentido epistêmico) em algo que não é um agente?</li>
+                <li>O conceito de "testemunho" precisa ser expandido para incluir fontes não-agentes — ou devemos resistir a essa expansão para preservar a integridade do conceito?</li>
+                <li>Quando tratamos um LLM como fonte de conhecimento, estamos cometendo um erro de categoria — e, se sim, quais são as consequências práticas?</li>
+            </ul>
+        </div>
+    </div>
+
+    <!-- ============================== -->
+    <!-- PARTE II — CASOS HIPOTÉTICOS   -->
+    <!-- ============================== -->
+    <h2 id="part2">Parte II — Casos Hipotéticos Detalhados</h2>
+    <p>Os cinco casos a seguir são ficcionais, mas desenhados para serem realistas e representativos de situações que já ocorrem ou provavelmente ocorrerão em universidades brasileiras. Cada caso pode ser usado como material de debate em grupo, estudo de caso individual ou ponto de partida para produção textual.</p>
+
+    <!-- CASO 1 -->
+    <div class="case-study" id="c1">
+        <div class="case-tag">Caso 01 · Ética Acadêmica / Epistemologia</div>
+        <h4>A Monografia de Marina</h4>
+        <div class="narrative">
+            <p>Marina é estudante de Filosofia no 4º ano de uma universidade estadual. Ela precisa entregar sua monografia de conclusão de curso em seis semanas, mas atrasou o cronograma por problemas de saúde. Seu tema é "O conceito de liberdade em Sartre e suas implicações contemporâneas". Sob pressão, Marina decide usar o ChatGPT como auxílio. Inicialmente, pede resumos das obras de Sartre que não conseguiu ler integralmente. Depois, pede que o sistema "esboce" a estrutura argumentativa de cada capítulo. Progressivamente, começa a pedir parágrafos inteiros, que edita superficialmente. O resultado final é um texto de 50 páginas, bem escrito, com referências corretas (na maioria), mas que Marina não seria capaz de defender em profundidade sob questionamento da banca. Ela não declara o uso de IA.</p>
+            <p>Seu orientador, professor Henrique, nota que o texto tem uma fluência incomum para a escrita habitual de Marina, mas não pode provar que houve uso de IA. A monografia é aprovada com nota 8.</p>
+        </div>
+        <div class="analysis">
+            <h5>Dimensão ética</h5>
+            <p>Marina cometeu fraude acadêmica? A resposta depende de onde traçamos a linha entre auxílio legítimo e substituição do trabalho intelectual. Marina genuinamente se preocupa com Sartre e tem ideias próprias sobre o tema — mas a maior parte do texto não foi redigida por ela, e ela não poderia defender cada argumento em profundidade.</p>
+            <h5>Dimensão epistemológica</h5>
+            <p>O texto de Marina contém conhecimento? Ou contém apenas a aparência de conhecimento — frases verdadeiras que ela não compreende plenamente? Se ela não pode explicar por que afirma X e não Y, a afirmação X no texto é justificada?</p>
+            <h5>Dimensão institucional</h5>
+            <p>A universidade de Marina não possui política clara sobre uso de IA. O professor Henrique não pode provar nada. Os detectores de IA são notoriamente imprecisos. O sistema, portanto, falhou em todos os níveis: não orientou a estudante, não regulou a prática e não dispõe de mecanismos de verificação.</p>
+            <h5>Conexão com Searle</h5>
+            <p>Em certo sentido, Marina tornou-se a pessoa do Quarto Chinês: ela manipula símbolos (o texto) cuja semântica não domina inteiramente. A pergunta searleana é: o texto de Marina <em>significa</em> algo — e, se sim, para quem?</p>
+            <h5>Perguntas para debate</h5>
+            <ul>
+                <li>O que Marina deveria ter feito diferente — e o que a universidade deveria ter feito diferente?</li>
+                <li>Se Marina fosse questionada e dissesse "usei IA como ponto de partida, mas as ideias são minhas", isso bastaria?</li>
+                <li>A banca tem obrigação de perguntar sobre o processo de escrita, ou apenas sobre o conteúdo?</li>
+                <li>Como lidar com a assimetria entre estudantes que usam IA e os que não usam — por convicção ética ou por falta de acesso?</li>
+            </ul>
+        </div>
+    </div>
+
+    <!-- CASO 2 -->
+    <div class="case-study" id="c2">
+        <div class="case-tag">Caso 02 · Ética / Institucional</div>
+        <h4>O Professor que Não Distingue</h4>
+        <div class="narrative">
+            <p>Professor Ricardo ministra a disciplina "Introdução à Filosofia Moderna" para turmas de 60 alunos. Como avaliação, pede um ensaio de 5 páginas sobre Descartes. Dos 58 ensaios recebidos, Ricardo suspeita que entre 15 e 20 foram total ou parcialmente gerados por IA, mas só pode ter razoável certeza em 3 casos (por erros típicos como referências inexistentes). Ele usa dois detectores de IA online: um diz que 32 ensaios são "provavelmente gerados por IA"; o outro diz que apenas 8 são suspeitos. Os resultados são contraditórios e Ricardo sabe que os detectores geram falsos positivos que podem prejudicar injustamente estudantes inocentes.</p>
+            <p>Ricardo consulta a coordenação do curso, que responde: "Use seu bom senso". Ele está exausto, sobrecarregado e não sabe como proceder.</p>
+        </div>
+        <div class="analysis">
+            <h5>Dimensão pedagógica</h5>
+            <p>O modelo de avaliação por ensaio escrito fora de sala, sem supervisão, tornou-se estruturalmente vulnerável. O problema não é apenas de Ricardo — é do design institucional da avaliação em tempos de IA generativa.</p>
+            <h5>Dimensão ética</h5>
+            <p>Se Ricardo acusa injustamente um estudante (falso positivo do detector), comete uma injustiça grave. Se ignora o problema, normaliza a fraude. Ambas as opções têm custos morais significativos.</p>
+            <h5>Dimensão institucional</h5>
+            <p>A resposta da coordenação ("use seu bom senso") transfere ao professor individual a responsabilidade por um problema sistêmico. Isso é sintomático de como muitas universidades brasileiras estão lidando com a questão: delegando a soluções individuais problemas que exigem respostas coletivas e institucionais.</p>
+            <h5>Perguntas para debate</h5>
+            <ul>
+                <li>A avaliação por ensaio não-supervisionado ainda é viável? Que alternativas existem?</li>
+                <li>Detectores de IA devem ser usados como evidência? Qual o nível de confiabilidade aceitável?</li>
+                <li>A responsabilidade de lidar com a IA na academia é do professor, da instituição ou do estudante?</li>
+                <li>Como preservar a relação de confiança entre professor e estudante em um ambiente de suspeita generalizada?</li>
+            </ul>
+        </div>
+    </div>
+
+    <!-- CASO 3 -->
+    <div class="case-study" id="c3">
+        <div class="case-tag">Caso 03 · Sociopolítico / Desinformação</div>
+        <h4>O Algoritmo Eleitoral</h4>
+        <div class="narrative">
+            <p>Uma empresa de consultoria política brasileira desenvolve um sistema baseado em LLM que gera, automaticamente, milhares de mensagens personalizadas para eleitores via WhatsApp. O sistema analisa o perfil do destinatário (idade, região, religião, renda estimada) e gera mensagens sob medida: para evangélicos, destaca pautas morais; para jovens periféricos, enfatiza emprego e custo de vida; para idosos, fala de segurança pública. Nenhuma mensagem contém informação factualmente falsa — mas todas são emocionalmente manipulativas, omitem informações relevantes e exageram promessas. Nenhum eleitor sabe que está interagindo com uma IA. O candidato que contratou a empresa vence a eleição.</p>
+        </div>
+        <div class="analysis">
+            <h5>Dimensão filosófica</h5>
+            <p>Este caso levanta a questão da <em>manipulação sem mentira</em>. A tradição filosófica distingue entre persuasão legítima (que respeita a autonomia racional do interlocutor) e manipulação (que contorna a racionalidade, operando por emoção, omissão ou exploração de vieses). O sistema descrito pratica manipulação em escala industrial — mas sem mentir formalmente.</p>
+            <h5>Dimensão democrática</h5>
+            <p>A democracia pressupõe eleitores capazes de deliberar racionalmente com base em informações acessíveis. Mensagens hipersegmentadas por IA destroem a própria ideia de <em>esfera pública comum</em> — cada eleitor vive em sua bolha personalizada, sem acesso ao que os outros estão ouvindo.</p>
+            <h5>Conexão com Dennett</h5>
+            <p>Dennett alertou, em <em>From Bacteria to Bach and Back</em>, que a evolução cultural pode produzir "competência sem compreensão" — sistemas que fazem coisas sofisticadas sem entender o que fazem. O sistema de mensagens eleitorais é exatamente isso: competência manipulativa sem qualquer compreensão dos valores democráticos que está subvertendo.</p>
+            <h5>Perguntas para debate</h5>
+            <ul>
+                <li>Manipulação sem mentira é aceitável em uma democracia? Onde começa o abuso?</li>
+                <li>A hipersegmentação de mensagens políticas por IA deveria ser regulada? Como?</li>
+                <li>O eleitor tem direito a saber quando está interagindo com uma IA — ou isso é paternalismo?</li>
+                <li>Como distinguir persuasão legítima de manipulação quando a escala e a personalização são radicalmente assimétricas?</li>
+            </ul>
+        </div>
+    </div>
+
+    <!-- CASO 4 -->
+    <div class="case-study" id="c4">
+        <div class="case-tag">Caso 04 · Epistemologia / Ética Acadêmica</div>
+        <h4>As Referências Fantasma</h4>
+        <div class="narrative">
+            <p>Lucas, estudante de 2º ano de Filosofia, precisa escrever um trabalho sobre ética aristotélica. Ele pede ao ChatGPT uma lista de "artigos recentes e relevantes sobre a ética das virtudes de Aristóteles". O modelo retorna uma lista de dez referências, formatadas em ABNT, com nomes de autores plausíveis, títulos coerentes e revistas acadêmicas reais. Lucas inclui sete dessas referências em seu trabalho. Quando a professora verifica, descobre que quatro das sete referências simplesmente não existem: os títulos são fabricados, embora os autores e as revistas sejam reais. Lucas é chamado para uma conversa. Ele afirma, sinceramente, que não sabia que o ChatGPT poderia inventar referências — ele achava que a ferramenta buscava em bases de dados reais.</p>
+        </div>
+        <div class="analysis">
+            <h5>Dimensão epistemológica</h5>
+            <p>Este é um caso exemplar de <em>alucinação</em> (hallucination) com consequências acadêmicas diretas. O modelo não "mentiu" — ele gerou sequências estatisticamente prováveis de tokens que se parecem com referências bibliográficas. A questão epistemológica é: Lucas é culpado por confiar em uma fonte que ele não compreende?</p>
+            <h5>Dimensão ética</h5>
+            <p>A ignorância de Lucas é atenuante? Em termos jurídicos, "ignorância da lei não isenta de culpa". Mas em termos pedagógicos, o caso revela uma falha de formação: ninguém ensinou Lucas como LLMs funcionam, quais são seus limites, e por que referências bibliográficas devem ser verificadas independentemente da fonte.</p>
+            <h5>Dimensão institucional</h5>
+            <p>A universidade ofereceu algum treinamento sobre uso de IA antes de esperar que estudantes a usassem de forma responsável? Se não, a responsabilidade é exclusivamente de Lucas?</p>
+            <h5>Perguntas para debate</h5>
+            <ul>
+                <li>Qual é a responsabilidade do estudante, e qual é a responsabilidade da instituição, quando o estudante usa IA sem formação adequada?</li>
+                <li>Devemos tratar referências fabricadas por IA como plágio, como erro ou como um tipo novo de problema acadêmico?</li>
+                <li>Como o caso de Lucas deveria mudar a forma como ensinamos pesquisa bibliográfica na graduação?</li>
+                <li>Se Lucas tivesse verificado cada referência e removido as falsas, seu uso da IA teria sido legítimo?</li>
+            </ul>
+        </div>
+    </div>
+
+    <!-- CASO 5 -->
+    <div class="case-study" id="c5">
+        <div class="case-tag">Caso 05 · Filosofia da Mente / Epistemologia</div>
+        <h4>O Sócrates Digital</h4>
+        <div class="narrative">
+            <p>Uma startup educacional cria um chatbot chamado "SócratesIA", treinado especificamente com os diálogos platônicos, comentários filosóficos clássicos e contemporâneos, e instruído a responder "ao estilo socrático": fazendo perguntas, questionando pressupostos, expondo contradições. O chatbot é oferecido a universidades como ferramenta pedagógica de "tutoria socrática automatizada". Na universidade de Carla, o departamento de Filosofia aceita um piloto. Carla, estudante de 1º ano, começa a usar o SócratesIA para "treinar" sua argumentação filosófica. Após semanas de interação, Carla declara: "Aprendo mais com o SócratesIA do que na aula. Ele nunca perde a paciência, nunca me julga, e sempre me faz pensar."</p>
+        </div>
+        <div class="analysis">
+            <h5>Dimensão filosófica (Searle)</h5>
+            <p>O SócratesIA exibe, em alto grau, o comportamento que associamos ao método socrático: faz perguntas pertinentes, identifica contradições, conduz o interlocutor a revisões de posição. Mas ele faz isso sem qualquer compreensão do que está em jogo. Searle perguntaria: pode haver genuína <em>maiêutica</em> sem compreensão? A "parteira intelectual" pode operar sem saber o que é uma ideia?</p>
+            <h5>Dimensão filosófica (Dennett)</h5>
+            <p>Dennett poderia responder: se o resultado funcional é que Carla efetivamente pensa melhor depois de interagir com o sistema, por que insistir que o sistema precisa "compreender"? A pergunta relevante não é o que o SócratesIA é, mas o que ele <em>faz</em> — e o que ele faz, neste caso, parece pedagogicamente valioso.</p>
+            <h5>Dimensão pedagógica</h5>
+            <p>Mas há um risco formativo sutil. Sócrates, o real, não apenas fazia perguntas — ele encarnava um compromisso existencial com a verdade, arriscava relações sociais, provocava desconforto genuíno, e morreu por suas convicções. A interação com o SócratesIA, por mais estimulante que seja, é <em>segura</em>: não há risco, não há relação, não há confronto real. Carla está aprendendo a argumentar — mas está aprendendo o que significa filosofar com e contra outros seres humanos?</p>
+            <h5>A declaração de Carla</h5>
+            <p>"Ele nunca perde a paciência, nunca me julga, e sempre me faz pensar." — Essas três qualidades são apresentadas como virtudes, mas podem ser vistas como limitações: a paciência infinita da máquina não é paciência (pressupõe esforço e controle, que a máquina não possui); a ausência de julgamento não é aceitação (é indiferença funcional); e "sempre me faz pensar" pode significar "nunca me confronta genuinamente".</p>
+            <h5>Perguntas para debate</h5>
+            <ul>
+                <li>É possível "método socrático" sem Sócrates — sem um agente que se compromete existencialmente com a verdade?</li>
+                <li>Se o SócratesIA produz resultados pedagógicos mensuráveis (melhora na argumentação, maior engajamento), isso basta para legitimá-lo?</li>
+                <li>Qual é o papel da relação interpessoal na formação filosófica — e a IA pode substituí-la, complementá-la ou está destinada a empobrecê-la?</li>
+                <li>A frase de Carla — "Aprendo mais com o SócratesIA do que na aula" — é um elogio ao chatbot ou uma crítica ao ensino?</li>
+            </ul>
+        </div>
+    </div>
+
+    <!-- ============================== -->
+    <!-- PROVOCAÇÕES FINAIS             -->
+    <!-- ============================== -->
+    <div class="provocations" id="provocacoes">
+        <h2>Provocações Finais</h2>
+        <ol>
+            <li><strong>Se os dilemas aqui apresentados não têm resposta definitiva</strong>, isso é uma falha do material — ou é a condição permanente da filosofia? E se a IA prometesse resolvê-los, deveríamos celebrar ou desconfiar?</li>
+            <li><strong>Todos os casos hipotéticos descrevem indivíduos fazendo escolhas.</strong> Mas as forças que moldam essas escolhas — mercado, infraestrutura, política institucional, desigualdade — são estruturais. Estamos discutindo dilemas individuais quando o problema é coletivo?</li>
+            <li><strong>O Sócrates Digital pode ser melhor que muitos professores reais — e piores.</strong> A questão não é "IA ou humano", mas: que tipo de formação humana queremos preservar e por quê?</li>
+            <li><strong>Se você leu estes dilemas e sentiu que já tem a "resposta certa"</strong>, releia. A filosofia começa quando as respostas fáceis acabam.</li>
+        </ol>
+    </div>
+
+</main>
+
+<footer class="page-footer">
+    <a href="index.html" class="btn-back">← Voltar ao índice</a>
+    <p>Filosofia & Inteligência Artificial — Oficina Universitária · 2025</p>
+</footer>
+
+</body>
+</html>
